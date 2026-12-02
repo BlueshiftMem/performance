@@ -17,7 +17,7 @@
 /* Layout: lab-report pages, sticky task nav, one column of text + full-width charts; platforms carry fixed colors everywhere */
 :root{
   --bg:#f5f7f8; --surface:#ffffff; --fg:#14202a; --muted:#56656f; --line:#d5dde2; --track:#e7ecef;
-  --bsmc:#1d5fd6; --riscv:#c99300; --a72:#5f9e00; --ryzen:#7d3cc8; --ryzen16:#b896e8;
+  --bsmc:#1d5fd6; --riscv:#c99300; --a72:#5f9e00; --ryzen:#7d3cc8; --ryzen16:#b896e8; --nv2:#0b8c8c; --nv3:#06606e;
   --good:#1f8a4c; --bad:#b8433a; --good-bg:#dcefe3; --bad-bg:#f6dfdc; --good-fg:#1f8a4c; --bad-fg:#b8433a; --neutral-bg:#eef1f3;
   --f-head:"IBM Plex Sans Condensed","Arial Narrow",Arial,sans-serif;
   --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -25,11 +25,11 @@
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#0f161b; --surface:#16212a; --fg:#e4ebef; --muted:#97a6b0; --line:#2b3a45; --track:#22303a;
-  --bsmc:#5b93f5; --riscv:#f2b826; --a72:#95d600; --ryzen:#b57cff; --ryzen16:#7d55b8;
+  --bsmc:#5b93f5; --riscv:#f2b826; --a72:#95d600; --ryzen:#b57cff; --ryzen16:#7d55b8; --nv2:#35c9c9; --nv3:#1b93a3;
   --good:#4fbf7c; --bad:#e0766c; --good-bg:#183327; --bad-bg:#3a2220; --good-fg:#5fcf8c; --bad-fg:#ef8a80; --neutral-bg:#1d2a33; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0f161b; --surface:#16212a; --fg:#e4ebef; --muted:#97a6b0; --line:#2b3a45; --track:#22303a;
-  --bsmc:#5b93f5; --riscv:#f2b826; --a72:#95d600; --ryzen:#b57cff; --ryzen16:#7d55b8;
+  --bsmc:#5b93f5; --riscv:#f2b826; --a72:#95d600; --ryzen:#b57cff; --ryzen16:#7d55b8; --nv2:#35c9c9; --nv3:#1b93a3;
   --good:#4fbf7c; --bad:#e0766c; --good-bg:#183327; --bad-bg:#3a2220; --good-fg:#5fcf8c; --bad-fg:#ef8a80; --neutral-bg:#1d2a33; color-scheme:dark}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--fg);font:15px/1.55 var(--f-body);font-variant-numeric:tabular-nums}
@@ -93,8 +93,8 @@ ul.cons li.neg{border-left-color:var(--muted)}
 .axis .scale{position:relative;height:16px;font:400 10.5px var(--f-mono);color:var(--muted)}
 .axis .scale span{position:absolute;transform:translateX(-50%);white-space:nowrap}.axis .scale span:first-child{transform:none}.axis .scale span:last-child{transform:translateX(-100%)}
 .mid{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--muted);left:50%}
-.c-bsmc{background:var(--bsmc)}.c-riscv{background:var(--riscv)}.c-a72{background:var(--a72)}.c-ryzen{background:var(--ryzen)}.c-ryzen16{background:var(--ryzen16)}
-.t-riscv{--tint:var(--riscv)}.t-a72{--tint:var(--a72)}.t-ryzen{--tint:var(--ryzen)}.t-ryzen16{--tint:var(--ryzen16)}.t-bsmc{--tint:var(--bsmc)}
+.c-bsmc{background:var(--bsmc)}.c-riscv{background:var(--riscv)}.c-a72{background:var(--a72)}.c-ryzen{background:var(--ryzen)}.c-ryzen16{background:var(--ryzen16)}.c-nv2{background:var(--nv2)}.c-nv3{background:var(--nv3)}
+.t-riscv{--tint:var(--riscv)}.t-a72{--tint:var(--a72)}.t-ryzen{--tint:var(--ryzen)}.t-ryzen16{--tint:var(--ryzen16)}.t-nv2{--tint:var(--nv2)}.t-nv3{--tint:var(--nv3)}.t-bsmc{--tint:var(--bsmc)}
 .panel.tinted{background:color-mix(in srgb,var(--tint) 9%,var(--surface));border-color:color-mix(in srgb,var(--tint) 45%,var(--line))}
 .row.tinted .track,.panel.tinted .track{background:var(--surface)}
 .chart.bands{gap:0}
@@ -102,6 +102,8 @@ ul.cons li.neg{border-left-color:var(--muted)}
 .chart.bands .row.tinted:first-child{border-radius:6px 6px 0 0}.chart.bands .row.tinted:nth-last-child(2){border-radius:0 0 6px 6px}
 .c-good{background:var(--good)}.c-bad{background:var(--bad)}
 .modeline{margin:2px 0 10px;padding:8px 12px;border-left:3px solid var(--bsmc);background:var(--surface);border-radius:0 6px 6px 0;font-size:14px}
+.mls{display:grid}.mls>span{grid-area:1/1;visibility:hidden}.mls>span.on{visibility:visible}
+.sq{grid-column:2;height:52px;display:flex;gap:12px;align-items:center;min-width:0}.sqg{display:grid;grid-template-columns:repeat(20,6px);grid-auto-rows:6px;gap:2px;flex:none}.sqg i{border-radius:1.5px;background:var(--bad)}.sqg i.on{background:var(--bsmc)}.sqg i.lo{background:var(--good)}.sqt{font-size:12px;line-height:1.25;color:var(--muted);white-space:nowrap}.sqt b{display:block;font:700 24px/1 var(--f-body);color:var(--bsmc);margin-bottom:3px}.sql{grid-column:1;font-size:13px;line-height:1.25;align-self:center}@media (max-width:520px){.sq,.sql{grid-column:1/-1}}.freep{margin:10px 0 0;font-size:13px;color:var(--muted)}
 .modeline.dark{background:transparent;color:#c9d4dc;margin-top:12px}
 .faq details{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:10px 14px;margin:8px 0}
 .faq summary{cursor:pointer;font-weight:600}
@@ -164,7 +166,7 @@ td.dn{background:var(--bad-bg);color:var(--bad-fg)}
 .rctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px}
 .rctl button{font:500 13px var(--f-body);color:var(--h-fg);background:transparent;border:1px solid var(--h-line);border-radius:6px;padding:6px 11px;cursor:pointer}
 .rctl button[aria-pressed="true"]{background:var(--h-fg);color:var(--h-bg);border-color:var(--h-fg)}
-.rctl .mode{border-color:var(--h-line);margin-left:0}.rctl .mode button{border:0;border-radius:0;background:transparent;color:var(--h-mut)}.rctl .mode button+button{border-left:1px solid var(--h-line)}.rctl .mode button[aria-pressed="true"]{background:var(--h-fg);color:var(--h-bg)}
+.rctl .mode{border-color:var(--h-line);margin-left:0;max-width:100%;flex-wrap:wrap}.rctl .mode button{border:0;border-radius:0;background:transparent;color:var(--h-mut)}.rctl .mode button+button{border-left:1px solid var(--h-line)}.rctl .mode button[aria-pressed="true"]{background:var(--h-fg);color:var(--h-bg)}
 .rctl .sep{width:1px;height:22px;background:var(--h-line);margin:0 6px}
 .rcap{font:400 13px var(--f-mono);color:var(--h-fg);margin-top:12px;display:grid;gap:6px}
 .rcap div{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline}
@@ -174,17 +176,17 @@ footer{margin-top:40px;font-size:12.5px;color:var(--muted);border-top:1px solid 
 @media (max-width:520px){.sz{display:none}.row,.axis{grid-template-columns:92px 1fr}.row .lbl{font-size:12px}}
 @media (prefers-reduced-motion:no-preference){.bar{transition:width .35s ease,left .35s ease}}
 @media (max-width:520px){.hero{padding:18px 12px 14px}.rctl .mode button{padding:5px 6px;font-size:12.5px}}
-@media (max-width:520px){.rcap .rh{flex-basis:100%;min-width:0}}
+@media (max-width:520px){.rcap div{display:grid;grid-template-columns:1fr 1fr}.rcap .rh{grid-column:1/-1;min-width:0;min-height:2.9em}.rcap .it{min-height:2.9em}}
 
 /* CPU brand names in running text carry their platform colour */
-:root{--tx-riscv:#946c00;--tx-a72:#467600;--tx-ryzen:#6a2fb8}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--tx-riscv:#f2b826;--tx-a72:#95d600;--tx-ryzen:#c49bff}}
-:root[data-theme="dark"]{--tx-riscv:#f2b826;--tx-a72:#95d600;--tx-ryzen:#c49bff}
-.br{font-weight:600}.br-riscv{color:var(--tx-riscv)}.br-a72{color:var(--tx-a72)}.br-ryzen{color:var(--tx-ryzen)}
-.hero .br-riscv{color:#f2b826}.hero .br-a72{color:#95d600}.hero .br-ryzen{color:#c49bff}
-.info .tip .br-riscv{color:#f2b826}.info .tip .br-a72{color:#95d600}.info .tip .br-ryzen{color:#c49bff}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .info .tip .br-riscv{color:#946c00}:root:not([data-theme="light"]) .info .tip .br-a72{color:#467600}:root:not([data-theme="light"]) .info .tip .br-ryzen{color:#6a2fb8}}
-:root[data-theme="dark"] .info .tip .br-riscv{color:#946c00}:root[data-theme="dark"] .info .tip .br-a72{color:#467600}:root[data-theme="dark"] .info .tip .br-ryzen{color:#6a2fb8}
+:root{--tx-riscv:#946c00;--tx-a72:#467600;--tx-ryzen:#6a2fb8;--tx-nv:#07717a}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--tx-riscv:#f2b826;--tx-a72:#95d600;--tx-ryzen:#c49bff;--tx-nv:#35c9c9}}
+:root[data-theme="dark"]{--tx-riscv:#f2b826;--tx-a72:#95d600;--tx-ryzen:#c49bff;--tx-nv:#35c9c9}
+.br{font-weight:600}.br-riscv{color:var(--tx-riscv)}.br-a72{color:var(--tx-a72)}.br-ryzen{color:var(--tx-ryzen)}.br-nv{color:var(--tx-nv)}
+.hero .br-riscv{color:#f2b826}.hero .br-a72{color:#95d600}.hero .br-ryzen{color:#c49bff}.hero .br-nv{color:#35c9c9}
+.info .tip .br-riscv{color:#f2b826}.info .tip .br-a72{color:#95d600}.info .tip .br-ryzen{color:#c49bff}.info .tip .br-nv{color:#35c9c9}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .info .tip .br-riscv{color:#946c00}:root:not([data-theme="light"]) .info .tip .br-a72{color:#467600}:root:not([data-theme="light"]) .info .tip .br-ryzen{color:#6a2fb8}:root:not([data-theme="light"]) .info .tip .br-nv{color:#07717a}}
+:root[data-theme="dark"] .info .tip .br-riscv{color:#946c00}:root[data-theme="dark"] .info .tip .br-a72{color:#467600}:root[data-theme="dark"] .info .tip .br-ryzen{color:#6a2fb8}:root[data-theme="dark"] .info .tip .br-nv{color:#07717a}
 .specs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px;margin-top:12px}
 .spec .spec-h{display:flex;justify-content:space-between;align-items:baseline;gap:6px 14px;flex-wrap:wrap;border-bottom:1px solid color-mix(in srgb,var(--tint) 35%,var(--line));padding-bottom:8px;margin-bottom:8px}
 .spec h3{font-size:18px;margin:0}
@@ -211,7 +213,7 @@ dl.defs dt:last-of-type,dl.defs dd:last-of-type{border-bottom:0}
 <body>
 
 <header class="top"><div class="wrap">
-  <div class="brand">BSMC benchmark results <small>BSMC · RISC-V · ARM A72 · Ryzen · 2026-11-19</small></div>
+  <div class="brand">BSMC benchmark results <small>BSMC · RISC-V · ARM A72 · AMD Ryzen · ARM Neoverse · 2026-11-25</small></div>
   <nav id="nav" aria-label="Pages"></nav>
 </div></header>
 
@@ -223,10 +225,12 @@ const P={
   bsmc:{n:"BSMC",mhz:50,c:"bsmc"},
   riscv:{n:"RISC-V",mhz:50,c:"riscv"},
   a72:{n:"ARM A72",mhz:1400,c:"a72"},
-  ryzen:{n:"Ryzen (1 core)",mhz:5500,c:"ryzen"},
-  ryzen16:{n:"Ryzen (16 cores)",mhz:5500,c:"ryzen16"}
+  nv2:{n:"ARM Neoverse V2",mhz:2800,c:"nv2"},
+  nv3:{n:"ARM Neoverse V3",mhz:3300,c:"nv3"},
+  ryzen:{n:"AMD Ryzen (1 core)",mhz:5500,c:"ryzen"},
+  ryzen16:{n:"AMD Ryzen (16 cores)",mhz:5500,c:"ryzen16"}
 };
-const ORD=["bsmc","riscv","a72","ryzen","ryzen16"];
+const ORD=["bsmc","riscv","a72","ryzen","ryzen16","nv2","nv3"];
 const byOrd=rows=>rows.slice().sort((a,b)=>ORD.indexOf(a[0])-ORD.indexOf(b[0]));
 // every visit starts in per-clock view with a linear scale
 let S="lin";
@@ -235,8 +239,8 @@ let CUR=null; // task shown now; a task may set its own common clock (clk, MHz) 
 const clkOf=()=>CUR&&CUR.clk||GHZ;
 const memOf=()=>CUR&&CUR.mem||"DDR5";
 const ghzTxt=()=>(clkOf()/1000).toLocaleString("en-US",{maximumFractionDigits:1})+" GHz";
-const GHZ=5500; // common clock for the per-clock views
-const DDR5="Measured cap of the Ryzen's DDR5 memory: 684 M cache lines/s random, 54-70 GB/s sequential.";
+const GHZ=2000;const SCL=k=>k==="bsmc"; // common clock for the per-clock views
+const DDR5="Measured cap of the AMD Ryzen's DDR5 memory: 684 M cache lines/s random, 54-70 GB/s sequential.";
 let Y=3; // Yonder count: 3 measured, 5 and 10 computed
 const RAND=new Set(["redis","search","bfs","remap","embedding"]);
 const YK=()=>Y/3;
@@ -252,31 +256,32 @@ const T=[
   what:"Sequential copy (STREAM COPY) and fill (FILL) of a large memory region, plus the STREAM kernels. This is raw memory bandwidth, with sequential reads and writes.",
   std:'glibc memcpy/memset; <a href="https://www.cs.virginia.edu/stream/" target="_blank" rel="noopener">stream.c (McCalpin)</a>',
   sets:[
-   {key:"STREAM COPY",ysc:1,cap:70,unit:"GB/s",perClk:"bytes/clock",rows:[["riscv",0.021,"libc"],["bsmc",20.65,"",100],["a72",9.98,"libc"],["ryzen",49.4,"AVX2"],["ryzen16",52.6,"AVX2"]]},
-   {key:"FILL",ysc:1,cap:56,unit:"GB/s",perClk:"bytes/clock",rows:[["riscv",0.025,"optimized"],["bsmc",18.85,"",100],["a72",8.96,"libc"],["ryzen",28.7,"libc"],["ryzen16",55.7,"AVX2"]]},
-   {key:"STREAM TRIAD",cap:70,unit:"GB/s",perClk:"bytes/clock",rows:[["riscv",0.0163,"naive"],["bsmc",2.66,"data movement only"],["a72",6.36,"NEON"],["ryzen",48.3,"AVX2"],["ryzen16",51.7,"AVX2"]]}
+   {key:"STREAM COPY",ysc:1,cap:70,unit:"GB/s",perClk:"bytes/clock",rows:[["riscv",0.021,"libc"],["bsmc",20.65,"",100],["a72",9.98,"libc"],["nv2",57.9,"libc, 1 core"],["nv3",58.3,"libc, 1 core"],["ryzen",49.4,"AVX2"],["ryzen16",52.6,"AVX2"]]},
+   {key:"FILL",ysc:1,cap:56,unit:"GB/s",perClk:"bytes/clock",rows:[["riscv",0.025,"optimized"],["bsmc",18.85,"",100],["a72",8.96,"libc"],["nv2",68.8,"libc, 1 core"],["nv3",70.4,"libc, 1 core"],["ryzen",28.7,"libc"],["ryzen16",55.7,"AVX2"]]},
+   {key:"STREAM TRIAD",cap:70,unit:"GB/s",perClk:"bytes/clock",rows:[["riscv",0.0163,"naive"],["bsmc",2.66,"data movement only"],["a72",6.36,"NEON"],["nv2",49.8,"NEON, 1 core"],["nv3",49.1,"NEON, 1 core"],["ryzen",48.3,"AVX2"],["ryzen16",51.7,"AVX2"]]}
   ],
   note:"CPUs ship a dedicated <b>hardware prefetcher</b> for this pattern: vendors know that <b>data access is the bottleneck</b>. But the prefetcher is <b>built for simple, predictable access patterns</b>; it cannot help with complex data access. <b>Even the simplest BSMC configuration handles 4-dimensional traversal</b>, and it covers complex data access as well."},
  {id:"strides",use:'Its Python package alone has been <a href="https://pepy.tech/projects/opencv-python" target="_blank" rel="noopener">downloaded more than 1.2 billion times</a> (PyPI).',nav:"Strided",title:"Strided and tiled reads",
   what:"What happens when the next item is not the adjacent one? A 512 MB table with a cold cache, read sequentially, with strides from 64 B to 64 KB, and in 64×64 tiles.",
   std:'<a href="https://opencv.org/" target="_blank" rel="noopener">OpenCV</a> transpose / ROI copy, strided copy',
   sets:[
-   {ysc:1,key:"4 KB stride (4 B elements)",cap:684,unit:"M elements/s",perClk:"elements/clock",rows:[["riscv",2.9,"std"],["bsmc",128,"",100],["a72",45,"std"],["ryzen",95.5,"std"],["ryzen16",309,"optimized"]]},
-   {ysc:1,key:"64 KB+4 stride (4 B elements)",cap:684,unit:"M elements/s",perClk:"elements/clock",rows:[["riscv",2.7,"std"],["bsmc",25.2,"",100],["a72",11.5,"std"],["ryzen",161,"optimized"],["ryzen16",495,"optimized"]]},
-   {ysc:1,key:"64×64 tile",cap:13500,unit:"M elements/s",perClk:"elements/clock",rows:[["riscv",2.5,"naive"],["bsmc",1015,"",100],["a72",346,"NEON"],["ryzen",2926,"optimized"],["ryzen16",4443,"optimized"]]},
-   {ysc:1,key:"Sequential read (baseline)",cap:13500,unit:"M elements/s",perClk:"elements/clock",rows:[["riscv",3.0,"std"],["bsmc",2492,"",100],["a72",1890,"NEON"],["ryzen",11080,"AVX"],["ryzen16",10753,"AVX"]]}
+   {ysc:1,key:"4 KB stride (4 B elements)",cap:684,unit:"M elements/s",perClk:"elements/clock",rows:[["riscv",2.9,"std"],["bsmc",128,"",100],["a72",45,"std"],["nv2",161.5,"naive, 1 core"],["nv3",132.6,"naive, 1 core"],["ryzen",95.5,"std"],["ryzen16",309,"optimized"]]},
+   {ysc:1,key:"64 KB+4 stride (4 B elements)",cap:684,unit:"M elements/s",perClk:"elements/clock",rows:[["riscv",2.7,"std"],["bsmc",25.2,"",100],["a72",11.5,"std"],["nv2",454.7,"NEON, 1 core"],["nv3",389.5,"NEON, 1 core"],["ryzen",161,"optimized"],["ryzen16",495,"optimized"]]},
+   {ysc:1,key:"64×64 tile",cap:13500,unit:"M elements/s",perClk:"elements/clock",rows:[["riscv",2.5,"naive"],["bsmc",1015,"",100],["a72",346,"NEON"],["nv2",6019,"NEON, 1 core"],["nv3",4607,"std, 1 core"],["ryzen",2926,"optimized"],["ryzen16",4443,"optimized"]]},
+   {ysc:1,key:"Sequential read (baseline)",cap:13500,unit:"M elements/s",perClk:"elements/clock",rows:[["riscv",3.0,"std"],["bsmc",2492,"",100],["a72",1890,"NEON"],["nv2",8353,"NEON, 1 core"],["nv3",6886,"NEON, 1 core"],["ryzen",11080,"AVX"],["ryzen16",10753,"AVX"]]}
   ],
   note:"With strided reads the CPU prefetcher cannot follow the pattern, and throughput drops to a fraction. The 100 MHz version of the BSMC is <b>faster than a 1.4 GHz A72 core in every case</b>: <b>1.3x</b> for sequential reads, <b>1.5-2.8x</b> with strides and <b>2.9x</b> on tiles.",
   custom:()=>{
-    // case, BSMC, RISC-V best, A72 best, Ryzen 1 core best (M elements/s)
+    // case, BSMC, RISC-V best, A72 best, AMD Ryzen 1 core best (M elements/s)
     const C=[["Sequential",2492,3.0,1890,11080,10753],["64 B stride",186,3.0,123,801,811],["256 B stride",161,3.1,67,237,744],["4 KB stride",128,2.9,45,96,309],["64 KB+4 stride",25.2,2.7,11.5,161,495],["64 B items, 4 KB stride",86.4,0.2,31.6,120,333],["64 B items, 64 KB+4 stride",17.9,0.2,7.6,54,195],["64×64 tile",1015,2.5,346,2926,4443]];
+    [[8353,6886],[571.5,458.6],[562.0,443.2],[161.5,132.6],[454.7,389.5],[156.3,120.3],[139.6,139.5],[6019,4607]].forEach((v,i)=>C[i].push(...v));
     const L=c=>`<b>${c[0]}</b>`;
-    const mhz=[100,50,1400,5500,5500];
+    const mhz=[100,GHZ,GHZ,GHZ,GHZ,GHZ,GHZ];
     const CAPC=[13500,684,684,684,684,684,684,13500];
     const at=(c,j)=>(j===1&&M==="ideal"?c[j]*YK():c[j])*GHZ/mhz[j-1];
-    const rat=(c,j)=>{const cap=CAPC[C.indexOf(c)];if(M==="abs")return c[1]/c[j];if(M==="ideal")return at(c,1)/(j===5?16*at(c,4):at(c,j));return Math.min(at(c,1),Math.max(cap,c[1]))/Math.min(at(c,j),Math.max(cap,c[j]))};
+    const rat=(c,j)=>{const cap=CAPC[C.indexOf(c)];if(M==="abs")return c[1]/c[j];if(M==="ideal")return at(c,1)/at(c,j);return Math.min(at(c,1),Math.max(cap,c[1]))/Math.min(at(c,j),Math.max(cap,c[j]))};
     let h=`${H2("All cases: BSMC vs CPUs",`Green: BSMC ahead. Red: CPU ahead.`)}<div class="grid3 g4">`;
-    h+=[["riscv","RISC-V",2],["a72","ARM A72",3],["ryzen","Ryzen (1 core)",4],["ryzen16","Ryzen (16 cores)",5]].map(([k,n,j])=>`<div class="panel tinted t-${k}"><h3><i class="sw c-${k}"></i> vs ${n}${hz(k)}</h3>${divBars(C.map(c=>({label:L(c),v:rat(c,j)})),{span:3})}</div>`).join("");
+    h+=[["riscv","RISC-V",2],["a72","ARM A72",3],["ryzen","AMD Ryzen (1 core)",4],["ryzen16","AMD Ryzen (16 cores)",5],["nv2","ARM Neoverse V2 (1 core)",6],["nv3","ARM Neoverse V3 (1 core)",7]].map(([k,n,j])=>`<div class="panel tinted t-${k}"><h3><i class="sw c-${k}"></i> vs ${n}${hz(k)}</h3>${divBars(C.map(c=>({label:L(c),v:rat(c,j)})),{span:3})}</div>`).join("");
     h+=`</div>`;
     return h;
   },
@@ -285,13 +290,13 @@ const T=[
   what:"Gathering random rows from a 10-million-row table (128-byte rows). This is the core of embedding lookups in recommender systems (DLRM) and language models.",
   std:'<a href="https://docs.pytorch.org/FBGEMM/" target="_blank" rel="noopener">FBGEMM</a> EmbeddingSpMDM_ref (<a href="https://pytorch.org/" target="_blank" rel="noopener">PyTorch</a> embedding_bag)',
   sets:[
-   {key:"GATHER, 128 B rows",cap:342,unit:"M rows/s",perClk:"rows/clock",rows:[["riscv",0.0745,"FBGEMM"],["bsmc",52.9,"",100],["a72",15.1,"NEON"],["ryzen",72.9,"FBGEMM"],["ryzen16",222.5,"AVX2"]]}
+   {key:"GATHER, 128 B rows",cap:342,unit:"M rows/s",perClk:"rows/clock",rows:[["riscv",0.0745,"FBGEMM"],["bsmc",52.9,"",100],["a72",15.1,"NEON"],["nv2",62.0,"NEON, 1 core"],["nv3",67.4,"NEON, 1 core"],["ryzen",72.9,"FBGEMM"],["ryzen16",222.5,"AVX2"]]}
   ],
-  note:["<b>Measured on the FPGA board:</b> the ARM A72 with the BSMC <b>gathers 3.5x faster</b> than on its own with the best NEON code (52.9 vs 15.1 M rows/s), and <b>6.5x</b> faster than the standard FBGEMM code (8.2 M rows/s).","<b>As a chip, with the DDR5 cap:</b> the BSMC <b>gathers 5x more rows than a Ryzen core</b> and <b>6x more than an A72 core</b>."],
+  note:["<b>BSMC 100 MHz FPGA:</b> the ARM A72 with the BSMC <b>gathers 3.5x faster</b> than on its own with the best NEON code (52.9 vs 15.1 M rows/s), and <b>6.5x</b> faster than the standard FBGEMM code (8.2 M rows/s).","<b>BSMC 2 GHz chiplet, with the DDR5 cap:</b> the BSMC <b>gathers 5x more rows than an AMD Ryzen core</b> and <b>23x more than an A72 core</b>."],
   },
- {id:"remap",use:'Its Python package alone has been <a href="https://pepy.tech/projects/opencv-python" target="_blank" rel="noopener">downloaded more than 1.2 billion times</a> (PyPI).',nav:"Remap",title:"Remap (lens distortion correction)",clk:1400,mem:"LPDDR4",
-  clkInfo:"All platforms at 1.4 GHz, the ARM A72 clock, with the board's LPDDR4 memory [C]. Measured throughput is scaled linearly to 1.4 GHz, capped at the board memory limit (3 memories, ~450 M random reads/s).",
-  idealInfo:"All platforms at 1.4 GHz, the ARM A72 clock, with no memory cap [C]: only the number of requests counts.",
+ {id:"remap",use:'Its Python package alone has been <a href="https://pepy.tech/projects/opencv-python" target="_blank" rel="noopener">downloaded more than 1.2 billion times</a> (PyPI).',nav:"Remap",title:"Remap (lens distortion correction)",mem:"LPDDR4",
+  clkInfo:"The BSMC as a 2 GHz chiplet with the board's LPDDR4 memory: its measured throughput is scaled linearly to 2 GHz, capped at the board memory limit (3 memories, ~450 M random reads/s). The ARM A72 stays at its measured value.",
+  idealInfo:"The BSMC as a 2 GHz chiplet with no memory cap. The ARM A72 stays at its measured value.",
   what:"Lens distortion correction (remap): every output pixel reads four neighbours at positions given by a lookup table. Full HD frames, with a random map and a fisheye map.",
   std:'<a href="https://www.amd.com/en/developer/resources/technical-articles/2026/faster-perception-for-physical-ai.html" target="_blank" rel="noopener">OpenCV</a> remapBilinear',
   sets:[
@@ -303,27 +308,27 @@ const T=[
   what:"Key lookup in a 512 MB hash table and in a B+ tree (2^24 keys). Every lookup is a random memory read; a tree search is a chain of dependent reads.",
   std:'<a href="https://redis.io/" target="_blank" rel="noopener">Redis 7.2.6</a> dictFind (SipHash), <a href="https://redis.io/docs/latest/develop/data-types/sorted-sets/" target="_blank" rel="noopener">Redis ZSET skip list</a>',
   sets:[
-   {key:"Hash lookup",cap:684,unit:"M lookups/s",perClk:"lookups/clock",rows:[["riscv",0.724,"naive"],["bsmc",80.1,"gather"],["a72",21.5,"NEON"],["ryzen",113.7,"AVX2"],["ryzen16",624.8,"AVX2"]]},
-   {key:"Tree search (B+ tree) [E]",cap:456,unit:"M lookups/s",perClk:"lookups/clock",rows:[["riscv",0.0707,"naive"],["bsmc",56.3,"gather, estimate [E]"],["a72",6.63,"NEON"],["ryzen",43.3,"AVX2"],["ryzen16",435.9,"AVX2"]]}
+   {key:"Hash lookup",cap:684,unit:"M lookups/s",perClk:"lookups/clock",rows:[["riscv",0.724,"naive"],["bsmc",80.1,"gather"],["a72",21.5,"NEON"],["nv2",89.0,"naive, 1 core"],["nv3",86.0,"naive, 1 core"],["ryzen",113.7,"AVX2"],["ryzen16",624.8,"AVX2"]]},
+   {key:"Tree search (B+ tree) [E]",cap:456,unit:"M lookups/s",perClk:"lookups/clock",rows:[["riscv",0.0707,"naive"],["bsmc",56.3,"gather, estimate [E]"],["a72",6.63,"NEON"],["nv2",27.4,"NEON, 1 core"],["nv3",30.6,"NEON, 1 core"],["ryzen",43.3,"AVX2"],["ryzen16",435.9,"AVX2"]]}
   ],
-  note:["<b>Competitive in absolute terms:</b> in hash lookup, the 50 MHz version of the BSMC reaches <b>70% of a 5.5 GHz Ryzen core</b> (80 vs 114 M lookups/s) at a <b>110x lower clock</b>.","In hash lookup, the 50 MHz version of the BSMC is <b>3.7x faster than a 1.4 GHz ARM A72 core</b> (80 vs 21.5 M lookups/s)."],
+  note:["<b>Competitive in absolute terms:</b> in hash lookup, the 50 MHz version of the BSMC reaches <b>70% of a 5.5 GHz AMD Ryzen core</b> (80 vs 114 M lookups/s) at a <b>110x lower clock</b>.","In hash lookup, the 50 MHz version of the BSMC is <b>3.7x faster than a 1.4 GHz ARM A72 core</b> (80 vs 21.5 M lookups/s)."],
   
   },
  {id:"bfs",use:'NVIDIA calls it <a href="https://nvidia.github.io/grace-cpu-benchmarking-guide/benchmarks/GAP_BS_BFS/index.html" target="_blank" rel="noopener">a standard for graph-processing performance evaluation</a>.',nav:"BFS",title:"Graph traversal (BFS)",
   what:"Breadth-first search on a random graph with 4-8 million vertices and 33-67 million edges. Every step is a random read of adjacency lists.",
   std:'<a href="https://arxiv.org/abs/1508.03619" target="_blank" rel="noopener">GAP Benchmark Suite</a>, DOBFS (direction-optimizing BFS)',
   sets:[
-   {key:"BFS",cap:684,unit:"M edges/s",perClk:"edges/clock",rows:[["riscv",1.17,"GAP"],["bsmc",65.5,"gather"],["a72",29.6,"GAP"],["ryzen",380.2,"GAP"]]}
+   {key:"BFS",cap:684,unit:"M edges/s",perClk:"edges/clock",rows:[["riscv",1.17,"GAP"],["bsmc",65.5,"gather"],["a72",29.6,"GAP"],["nv2",295.3,"GAP, 1 core"],["nv3",351.9,"GAP, 1 core"],["ryzen",380.2,"GAP"]]}
   ],
   note:"The 50 MHz version of the BSMC is <b>2.2x faster than a 1.4 GHz ARM A72 core</b> (65.5 vs 29.6 M edges/s)."},
  {id:"redis",use:'<a href="https://db-engines.com/en/ranking/key-value+store" target="_blank" rel="noopener">No. 1 key-value store</a> in the DB-Engines ranking (of 72 systems, September 2026).',nav:"Redis GET",title:"Redis GET",
   what:"The memory path of the Redis GET command, without networking: bucket, entry, key, value. That is four dependent random reads per request, on a Redis 7.2.6 keyspace.",
   std:'<a href="https://redis.io/" target="_blank" rel="noopener">Redis 7.2.6</a> lookupKeyRead → dictFind → addReplyBulk',
   sets:[
-   {key:"Redis GET",cap:171,unit:"M GET/s",perClk:"GET/clock",rows:[["riscv",0.019,"Redis"],["bsmc",3.0,"Redis",100],["a72",1.20,"Redis"],["ryzen",3.95,"Redis"],["ryzen16",49.4,"Redis"]]},
-   {key:"Optimized store",cap:342,unit:"M GET/s",perClk:"GET/clock",rows:[["riscv",0.025,"custom store"],["bsmc",8.8,"compact store"],["a72",3.95,"NEON"],["ryzen",19.9,"AVX2"],["ryzen16",211.3,"AVX2"]]}
+   {key:"Redis GET",cap:171,unit:"M GET/s",perClk:"GET/clock",rows:[["riscv",0.019,"Redis"],["bsmc",3.0,"Redis",100],["a72",1.20,"Redis"],["nv2",3.1,"Redis, 1 core"],["nv3",3.8,"Redis, 1 core"],["ryzen",3.95,"Redis"],["ryzen16",49.4,"Redis"]]},
+   {key:"Optimized store",cap:342,unit:"M GET/s",perClk:"GET/clock",rows:[["riscv",0.025,"custom store"],["bsmc",8.8,"compact store"],["a72",3.95,"NEON"],["nv2",17.6,"NEON, 1 core"],["nv3",20.4,"NEON, 1 core"],["ryzen",19.9,"AVX2"],["ryzen16",211.3,"AVX2"]]}
   ],
-  note:["<b>Close behind a Ryzen core:</b> 3.0 vs 3.95 M GET/s. The 100 MHz version of the BSMC with LPDDR4 memory, the Ryzen core at 5.5 GHz with DDR5.","Four dependent reads per GET: <b>the BSMC's strongest ground</b>."],
+  note:["<b>Close behind an AMD Ryzen core:</b> 3.0 vs 3.95 M GET/s. The 100 MHz version of the BSMC with LPDDR4 memory, the AMD Ryzen core at 5.5 GHz with DDR5.","Four dependent reads per GET: <b>the BSMC's strongest ground</b>."],
   },
  {id:"tf",use:'According to Google, <a href="https://developers.google.com/edge/litert" target="_blank" rel="noopener">more than 250,000 apps and billions of users</a> rely on it (LiteRT, formerly TensorFlow Lite).',nav:"TF CNN",title:"TF CNN (image recognition)",
   what:"The two int8 convolutions of the TensorFlow MNIST model, with the model's own weights and 10 images. The output is bit-exact with TensorFlow Lite Micro.",
@@ -342,6 +347,7 @@ function perClock(set,r){const p=P[r[0]];if(!p.mhz)return null;if(set.unit==="GB
 const bsmcOf=set=>{const b=set.rows.find(r=>r[0]==="bsmc");return b?b[1]:null};
 
 /* ---------- chart builders ---------- */
+const SQ=r=>r.sq==null?"":r.sq===true?`<div class="sql"></div><div class="sq"></div>`:`<div class="sql"><b>AWS ${r.sqg}</b><br><span class="hz">${r.sqn} cores</span></div><div class="sq"><div class="sqg" aria-hidden="true">${Array.from({length:100},(_,i)=>`<i${i<r.sq[0]?` class="lo"`:i<r.sq[1]?` class="on"`:""}></i>`).join("")}</div><div class="sqt"><b>${r.sq[0]===r.sq[1]?r.sq[1]:r.sq[0]+"-"+r.sq[1]}%</b>freed up</div></div>`;
 function logBars(rows,{unit,fmt}={}){
   const vals=rows.map(r=>r.v).filter(v=>v>0);
   const NA=`<span class="val" style="left:0">no single clock for 16 cores</span>`;
@@ -357,7 +363,7 @@ function logBars(rows,{unit,fmt}={}){
     if(r.v==null){h+=`<div class="row tinted t-${r.c}"><div class="lbl">${r.label}</div><div class="track">${ticks}${NA}</div></div>`;continue}
     const w=Math.max(pos(r.v),0.8), txt=(fmt||nf)(r.v)+(unit?" "+unit:"");
     const inside=w>50;
-    h+=`<div class="row tinted t-${r.c}"><div class="lbl">${r.label}</div><div class="track">${ticks}<div class="bar c-${r.c}" style="width:${w}%"></div><span class="val" style="${inside?`right:${100-w}%;color:#fff`:`left:${w}%`}">${txt}</span></div></div>`;
+    h+=`<div class="row tinted t-${r.c}"><div class="lbl">${r.label}</div><div class="track">${ticks}<div class="bar c-${r.c}" style="width:${w}%"></div><span class="val" style="${inside?`right:${100-w}%;color:#fff`:`left:${w}%`}">${txt}</span></div>${SQ(r)}</div>`;
   }
   let sc="";
   if(S==="lin"){sc=`<span style="left:0%">0</span><span style="left:50%;transform:translateX(-50%)">${nf(vmax/2)}</span><span style="left:100%">${nf(vmax)}</span>`}
@@ -378,7 +384,7 @@ function divBars(rows,{span=3}={}){
     if(r.v==null){h+=`<div class="row${r.c?" tinted t-"+r.c:""}"><div class="lbl">${r.label}</div><div class="track">${ticks}<span class="val" style="left:50%">–</span></div></div>`;continue}
     const p=pos(r.v), good=r.v>=1, l=good?50:p, w=Math.max(Math.abs(p-50),0.6);
     const lab=good?(p>78?`<span class="val" style="right:${100-p}%;color:#fff">${xf(r.v)}</span>`:`<span class="val" style="left:${p}%">${xf(r.v)}</span>`):(p<22?`<span class="val" style="left:${p}%;color:#fff">${xf(r.v)}</span>`:`<span class="val" style="right:${100-p}%">${xf(r.v)}</span>`);
-    h+=`<div class="row${r.c?" tinted t-"+r.c:""}"><div class="lbl">${r.label}</div><div class="track">${ticks}<i class="mid"></i><div class="bar ${okx(r.v)?"c-good":"c-bad"}" style="left:${l}%;width:${w}%"></div>${lab}</div></div>`;
+    h+=`<div class="row${r.c?" tinted t-"+r.c:""}"><div class="lbl">${r.label}</div><div class="track">${ticks}<i class="mid"></i><div class="bar ${okx(r.v)?"c-good":"c-bad"}" style="left:${l}%;width:${w}%"></div>${lab}</div>${SQ(r)}</div>`;
   }
   let sc="";
   if(S==="lin"){sc=`<span style="left:0%">1/${nf(Math.round(R),0)}</span><span style="left:50%;transform:translateX(-50%)">1x</span><span style="left:100%">${nf(Math.round(R),0)}x</span>`}
@@ -387,18 +393,18 @@ function divBars(rows,{span=3}={}){
   return h;
 }
 const legend=keys=>`<div class="legend">${keys.map(k=>`<span><i class="sw c-${P[k].c}"></i>${P[k].n}</span>`).join("")}</div>`;
-const HZ={bsmc:"50 MHz",riscv:"50 MHz",a72:"1.4 GHz",ryzen:"5.5 GHz",ryzen16:"5.5 GHz"};
-const hz=k=>M==="abs"&&HZ[k]?` <span class="hz">${HZ[k]}</span>`:"";
-const lbl=(r)=>{const sub=M==="ideal"&&r[0]==="ryzen16"?"16 × 1 core [C]":r[2];return `<b>${P[r[0]].n}</b>${r[3]&&M==="abs"?` <span class="hz">${r[3]} MHz</span>`:hz(r[0])}${sub?`<br><span class="muted">${sub}</span>`:""}`};
+const HZ={bsmc:"50 MHz",riscv:"50 MHz",a72:"1.4 GHz",nv2:"2.8 GHz",nv3:"3.3 GHz",ryzen:"5.5 GHz",ryzen16:"5.5 GHz"};
+const hz=k=>{const t=M!=="abs"&&SCL(k)?ghzTxt():HZ[k];return t?` <span class="hz">${t}</span>`:""};
+const lbl=(r)=>{const sub=r[2];return `<b>${P[r[0]].n}</b>${(r[3]&&M==="abs"?` <span class="hz">${r[3]} MHz</span>`:hz(r[0])).replace(" <span","<br><span")}${sub?`<br><span class="muted">${sub}</span>`:""}`};
 
 /* ---------- overview summary matrix ---------- */
 const SUM0=[
- // task, nav id, vs RISC-V, abs vs A72, abs vs Ryzen1, abs vs Ryzen16, clk vs A72, clk vs Ryzen1, BSMC value, DDR5 cap (same unit)
+ // task, nav id, vs RISC-V, abs vs A72, abs vs AMD Ryzen1, abs vs AMD Ryzen16, clk vs A72, clk vs AMD Ryzen1, BSMC value, DDR5 cap (same unit)
  ["Redis GET","redis",158,2.5,0.76,0.061,35,42,3.0,171],
  ["Hash lookup","search",110,3.7,0.70,0.13,104,78,80.1,684],
  ["Tree search [E]","search",796,8.5,1.30,0.129,238,143,56.3,456],
  ["BFS","bfs",56,2.2,0.17,null,62,19,65.5,684],
- ["Remap, random","remap",230,5.8,null,null,81.3,null,101,342],
+ ["Remap, random","remap",230,5.8,null,null,81.3,null,101,225],
  ["Remap, fisheye","remap",137,0.83,null,null,23,null,63.1,6000],
  ["Embedding","embedding",710,3.5,0.73,0.24,49,40.4,52.9,342],
  ["STREAM COPY","copy",983,2.07,0.42,0.39,29,23.3,20.65,70,"y"],
@@ -408,59 +414,70 @@ const SUM0=[
  ["64×64 tile","strides",406,2.93,0.347,0.228,41.1,19.3,1015,13500,"y"],
  ["TF CNN","tf",5.6,null,null,null,null,null,null,null]
 ];
+[[3.1,3.8],[89.0,86.0],[27.4,30.6],[295.3,351.9],null,null,[62.0,67.4],[57.9,58.3],[68.8,70.4],[49.8,49.1],[161.5,132.6],[6019,4607],null].forEach((v,i)=>{const x=SUM0[i];if(x[10]===undefined)x[10]=null;x[11]=v?v[0]:null;x[12]=v?v[1]:null});
+// BSMC vs a Neoverse core in the current view (same rules as the task pages)
+function nvCol(x,i,mhz){const v=x[i];if(v==null||x[8]==null)return null;
+  const bm=(x[3]!=null&&x[6]!=null&&1400*x[3]/x[6]>70)?100:50;
+  if(M==="abs")return x[8]/v;
+  if(M==="ideal")return (x[8]*GHZ/bm)/v;
+  const cap=x[9];return Math.min(x[8]*GHZ/bm,Math.max(cap,x[8]))/v;}
+const sumCols6=x=>{const c=sumCols(x);return [c[0],c[1],c[2],c[3],nvCol(x,11,2800),nvCol(x,12,3300)]};
 const SUMY=()=>SUMB.map(x=>(RAND.has(x[1])||(x[10]==="y"&&M==="ideal"))&&Y!==3?x.map((v,i)=>i>=2&&i<=8&&v!=null?v*YK():v):x);
-// columns [vs RISC-V, vs A72, vs Ryzen 1, vs Ryzen 16] in the current view
+// columns [vs RISC-V, vs A72, vs AMD Ryzen 1, vs AMD Ryzen 16] in the current view
 function sumCols(x){
   if(M==="abs")return [x[2],x[3],x[4],x[5]];
-  if(M==="ideal")return [x[2],x[6],x[7],x[7]==null?null:x[7]/16];
-  if(x[8]==null)return [x[2],null,null,null];
+  const bm=(x[3]!=null&&x[6]!=null&&1400*x[3]/x[6]>70)?100:50,g=GHZ/bm,mu=(v,k)=>v==null?null:v*k;
+  if(M==="ideal")return [mu(x[2],g),mu(x[3],g),mu(x[4],g),mu(x[5],g)];
+  if(x[8]==null)return [mu(x[2],g),null,null,null];
   const f=Math.min(GHZ/50,x[9]/x[8]);
-  return [x[2]*f/(GHZ/50),x[3]==null?null:x[3]*f*1400/GHZ,x[4]==null?null:x[4]*f,x[5]==null?null:x[5]*f];
+  const fb=Math.min(g,Math.max(x[9],x[8])/x[8]);
+  return [mu(x[2],fb),mu(x[3],fb),mu(x[4],fb),mu(x[5],fb)];
 }
 const SUMB=SUM0.map(x=>{const y=x.slice();if(y[7]!=null)y[7]=y[7]*5500/5569;return y});
 /* ---------- pages ---------- */
 function overview(){
   let h=`<section class="hero"><div class="eyebrow">BSMC · 50-100 MHz · measured</div>
-  <h1>At 100 MHz, <em>keeping pace with a <span style="white-space:nowrap">5.5&nbsp;GHz</span> Ryzen core</em></h1>
-  <p>Each dot is a completed data request: the denser the lane, the more data the platform receives per second. By default it shows the BSMC as a chip, at the CPU clock; measured speed is under “Measured on FPGA board”.</p>
+  <h1>At 100 MHz, <em>keeping pace with a <span style="white-space:nowrap">5.5&nbsp;GHz</span> AMD Ryzen core</em></h1>
+  <p>Each dot is a completed data request: the denser the lane, the more data the platform receives per second. By default it shows the BSMC as a 2 GHz chiplet and the CPUs at their own clocks; measured speed is under “BSMC 100 MHz FPGA”.</p>
   <div class="race"><canvas id="race" width="900" height="260" aria-label="Request flow per platform"></canvas></div>
   <div class="rctl" role="group" aria-label="Race settings">
    ${Object.keys(RACE).map((k,i)=>`<button type="button" data-rt="${k}" aria-pressed="${i===0}">${RACE[k].n}</button>`).join("")}
    <span class="sep"></span>${SW()}<span class="sep"></span>${YC()}
   </div>
-  <div class="rcap" id="rcap"></div><p class="modeline dark">${(ML++,MODELINE())}</p></section>
-  <p class="lede" style="margin-top:22px">We measured typical memory-bound workloads on RISC-V, ARM A72 and Ryzen CPUs, with the same code and data everywhere. For this test the BSMC runs on an FPGA at 50 or 100 MHz (marked on each bar); as a chip (ASIC) it runs at a much higher clock. The measurements used just <b>three 64 KB Yonder SmartCache™</b> units (192 KB in total; the Ryzen's L3 cache is 64 MB, ~340x more). Every number is measured on hardware, except where <span class="tag">[E]</span> marks an estimate.</p>
+  <div class="rcap" id="rcap"></div><div class="modeline dark mls">${(ML++,MLALL())}</div></section>
+  <p class="lede" style="margin-top:22px">We measured typical memory-bound workloads on RISC-V, ARM A72, AMD Ryzen, and ARM Neoverse V2 and V3 CPUs, with the same code everywhere. For this test the BSMC runs on an FPGA at 50 or 100 MHz (marked on each bar); as a chip (ASIC) it runs at a much higher clock. The measurements used just <b>three 64 KB Yonder SmartCache™</b> units (192 KB in total; the AMD Ryzen's L3 cache is 64 MB, ~340x more). Every number is measured on hardware, except where <span class="tag">[E]</span> marks an estimate.</p>
   <div class="kpis">
    <div class="kpi"><div class="n">56-983x</div><div class="t">faster data movement than the RISC-V CPU on the same board</div></div>
    <div class="kpi"><div class="n">2-6x</div><div class="t">faster than a 1.4 GHz ARM A72 core at random access with the BSMC (Redis, hash, BFS, remap, embedding)</div></div>
-   <div class="kpi"><div class="n">3 vs 4</div><div class="t">M GET/s: the <b>100 MHz version</b> of the BSMC close behind a 5.5 GHz Ryzen core in Redis GET</div></div>
-   <div class="kpi"><div class="n">6-78x</div><div class="t">more work per clock than a Ryzen core (no memory cap); the largest gains are in pointer-chasing workloads</div></div>
+   <div class="kpi"><div class="n">3 vs 4</div><div class="t">M GET/s: the <b>100 MHz version</b> of the BSMC close behind a 5.5 GHz AMD Ryzen core in Redis GET</div></div>
+   <div class="kpi"><div class="n">6-78x</div><div class="t">more work per clock than an AMD Ryzen core (no memory cap); the largest gains are in pointer-chasing workloads</div></div>
   </div>
-  ${H2("BSMC vs CPUs",`BSMC divided by the platform. Green: BSMC ahead. Red: CPU ahead. Clocks: BSMC 50 or 100 MHz (marked on each bar), RISC-V 50 MHz, ARM A72 1.4 GHz, Ryzen (1 and 16 cores) 5.5 GHz (measured: 5.57 and 5.41 GHz). The factor shows how many such CPUs one BSMC replaces at the same clock; the 16-core Ryzen is the whole chip.`)}
-  <div class="grid3 g4">${[["riscv","RISC-V",0],["a72","ARM A72",1],["ryzen","Ryzen (1 core)",2],["ryzen16","Ryzen (16 cores)",3]].map(([k,n,ci])=>`<div class="panel tinted t-${k}"><h3><i class="sw c-${k}"></i> vs ${n}${hz(k)}</h3>${divBars(SUMY().map(x=>({label:`<a href="#${x[1]}"><b>${x[0]}</b></a>`,v:sumCols(x)[ci]})),{span:3,compact:true})}</div>`).join("")}</div>
+  ${H2("BSMC vs CPUs",`BSMC divided by the platform. Green: BSMC ahead. Red: CPU ahead. Clocks: BSMC 50 or 100 MHz (marked on each bar), RISC-V 50 MHz, ARM A72 1.4 GHz, AMD Ryzen (1 and 16 cores) 5.5 GHz, ARM Neoverse V2 2.8 GHz and V3 3.3 GHz. The factor shows how many such CPUs one BSMC replaces in the selected view; the 16-core AMD Ryzen is the whole chip.`)}
+  <div class="grid3 g4">${[["riscv","RISC-V",0],["a72","ARM A72",1],["ryzen","AMD Ryzen (1 core)",2],["ryzen16","AMD Ryzen (16 cores)",3],["nv2","ARM Neoverse V2 (1 core)",4],["nv3","ARM Neoverse V3 (1 core)",5]].map(([k,n,ci])=>`<div class="panel tinted t-${k}"><h3><i class="sw c-${k}"></i> vs ${n}${hz(k)}</h3>${divBars(SUMY().map(x=>({label:`<a href="#${x[1]}"><b>${x[0]}</b></a>`,v:sumCols6(x)[ci]})),{span:3,compact:true})}</div>`).join("")}</div>
   ${H2("All factors in one table",`BSMC divided by the platform. Green: BSMC faster. Red: slower. Click a workload for details.`)}
-  <div class="tablewrap"><table><thead><tr><th>Workload</th><th>RISC-V${hz("riscv")}</th><th>ARM A72${hz("a72")}</th><th>Ryzen (1 core)${hz("ryzen")}</th><th>Ryzen (16 cores)${hz("ryzen16")}</th></tr></thead><tbody>
-  ${SUMY().map(x=>{const cols=sumCols(x);return `<tr><td><a href="#${x[1]}">${x[0]}</a></td>${cols.map((v,j)=>v==null?(x[1]==="remap"&&j>=2?`<td class="h muted" style="font-size:12px;font-family:var(--f-body)">runs on mobile devices</td>`:`<td class="h muted">–</td>`):cell(v)).join("")}</tr>`}).join("")}
+  <div class="tablewrap"><table><thead><tr><th>Workload</th><th>RISC-V${hz("riscv")}</th><th>ARM A72${hz("a72")}</th><th>AMD Ryzen (1 core)${hz("ryzen")}</th><th>AMD Ryzen (16 cores)${hz("ryzen16")}</th><th>ARM Neoverse V2 (1 core)${hz("nv2")}</th><th>ARM Neoverse V3 (1 core)${hz("nv3")}</th></tr></thead><tbody>
+  ${SUMY().map(x=>{const cols=sumCols6(x);return `<tr><td><a href="#${x[1]}">${x[0]}</a></td>${cols.map((v,j)=>v==null?(x[1]==="remap"&&j>=2?`<td class="h muted" style="font-size:12px;font-family:var(--f-body)">runs on mobile devices</td>`:`<td class="h muted">–</td>`):cell(v)).join("")}</tr>`}).join("")}
   </tbody></table></div>
   <h2>What it means</h2>
   <ul class="cons">
-   <li>Where the work is a chain of dependent random memory reads (Redis, hash, graph), the BSMC is <b>2.2-3.7x faster than an A72 core in absolute terms</b>. Already at 100 MHz with LPDDR4 memory, it <b>takes on a 5.5 GHz Ryzen core with DDR5</b>: 3 vs 4 M GET/s in Redis GET, and <b>70%</b> of it in hash lookup.</li>
-   <li>Per clock, the BSMC does <b>6-78x</b> more work than a single Ryzen core. At the same clock (ASIC), this becomes an absolute advantage.</li>
-   <li>With strided and tiled reads, the 100 MHz version of the BSMC is <b>faster than the A72 in every case</b> in absolute terms (1.3-2.9x), and at a 4 KB stride <b>faster than a 5.5 GHz Ryzen core too</b> (128 vs 96 M elements/s).</li>
+   <li>Where the work is a chain of dependent random memory reads (Redis, hash, graph), the BSMC is <b>2.2-3.7x faster than an A72 core in absolute terms</b>. Already at 100 MHz with LPDDR4 memory, it <b>takes on a 5.5 GHz AMD Ryzen core with DDR5</b>: 3 vs 4 M GET/s in Redis GET, and <b>70%</b> of it in hash lookup.</li>
+   <li>Per clock, the BSMC does <b>6-78x</b> more work than a single AMD Ryzen core. At the same clock (ASIC), this becomes an absolute advantage.</li>
+   <li>With strided and tiled reads, the 100 MHz version of the BSMC is <b>faster than the A72 in every case</b> in absolute terms (1.3-2.9x), and at a 4 KB stride <b>faster than a 5.5 GHz AMD Ryzen core too</b> (128 vs 96 M elements/s).</li>
   </ul>`;
   return h;
 }
 const cell=v=>{const t=Math.min(1,Math.abs(Math.log10(v))/2.5),k=okx(v)?"good":"bad",p=Math.round(12+60*t);return `<td class="h" style="background:color-mix(in srgb,var(--${k}) ${p}%,var(--surface));color:${p>45?"#fff":`var(--${k}-fg)`}">${xf(v)}</td>`};
-const MODEINFO={abs:"Measured throughput per second. Each platform runs at its own clock: BSMC 50 or 100 MHz (marked on each bar), RISC-V 50 MHz, ARM A72 1.4 GHz, Ryzen (1 and 16 cores) 5.5 GHz.",clk:"All platforms at 5.5 GHz with the Ryzen's DDR5 memory [C]. Measured throughput is scaled linearly to 5.5 GHz, but the scaled value cannot exceed the measured memory cap. Results that were already faster from cache keep their measured value. "+DDR5+" The 16-core Ryzen is the whole chip.",ideal:"All platforms at 5.5 GHz with no memory cap (e.g. with HBM): only the number of requests counts [C]. The Ryzen (16 cores) is then 16 × single-core throughput. The BSMC starts from its measured LPDDR4 value."};
-const SW=()=>`<span class="mode" role="group" aria-label="View">${[["clk","As a chip, same clock"],["abs","Measured on FPGA board"],["ideal","No memory limit"]].map(([k,n])=>`<button type="button" data-mode="${k}" aria-pressed="${M===k}">${n}${INFO(k==="clk"&&CUR&&CUR.clkInfo?CUR.clkInfo:k==="ideal"&&CUR&&CUR.idealInfo?CUR.idealInfo:MODEINFO[k])}</button>`).join("")}</span>`;
+const MODEINFO={abs:"Measured throughput per second. Each platform runs at its own clock: BSMC 50 or 100 MHz (marked on each bar), RISC-V 50 MHz, ARM A72 1.4 GHz, AMD Ryzen (1 and 16 cores) 5.5 GHz, ARM Neoverse V2 2.8 GHz and V3 3.3 GHz.",clk:"The BSMC as a 2 GHz chiplet with the AMD Ryzen's DDR5 memory: its throughput measured on the board is scaled linearly to 2 GHz, capped at the measured memory limit. Every CPU stays at the value measured at its own clock, with no scaling. "+DDR5+" The 16-core AMD Ryzen is the whole chip.",ideal:"The BSMC as a 2 GHz chiplet integrated with HBM memory, with no memory cap, scaled linearly from its measured LPDDR4 value. Every CPU stays at the value measured at its own clock."};
+const SW=()=>`<span class="mode" role="group" aria-label="View">${[["clk","BSMC 2 GHz chiplet"],["abs","BSMC 100 MHz FPGA"],["ideal","BSMC in HBM"]].map(([k,n])=>`<button type="button" data-mode="${k}" aria-pressed="${M===k}">${n}${INFO(k==="clk"&&CUR&&CUR.clkInfo?CUR.clkInfo:k==="ideal"&&CUR&&CUR.idealInfo?CUR.idealInfo:MODEINFO[k])}</button>`).join("")}</span>`;
 const SC=()=>`<span class="mode scale" role="group" aria-label="Scale"><button type="button" data-scale="lin" aria-pressed="${S==="lin"}">Linear</button><button type="button" data-scale="log" aria-pressed="${S==="log"}">Logarithmic</button></span>`;
 const INFO=t=>`<span class="info" tabindex="0" role="button" aria-label="Explanation"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="currentColor" opacity=".16"/><circle cx="8" cy="4.6" r="1.15" fill="currentColor"/><rect x="7" y="6.9" width="2" height="5.4" rx="1" fill="currentColor"/></svg><span class="tip" role="tooltip">${t}</span></span>`;
 const YINFO="3 Yonder SmartCache™ units: measured. 5 and 10: calculated [C]. For random access, measured throughput scales linearly with the number of Yonders (1 Yonder 40, 3 Yonders 120 M reads/s). At 50 MHz, 10 Yonders give ~400 M reads/s, still below the cap of the board's three memories (~450 M/s). The calculated values apply to random-access workloads (Redis, hash, tree, BFS, remap, embedding); sequential workloads and TF CNN are unchanged.";
 const YC=()=>`<span class="mode ycnt" role="group" aria-label="Number of Yonders">${[3,5,10].map(n=>`<button type="button" data-y="${n}" aria-pressed="${Y===n}">${n} Yonders${n===3?INFO(YINFO):""}</button>`).join("")}</span>`;
 let ML=0;
-const MODELINE=()=>M==="clk"?`<b>As a chip:</b> how the BSMC would perform as a chip, at the CPU clock (${ghzTxt()}), up to the memory limit. Scaled proportionally from the result measured on the board.`:M==="abs"?`<b>Measured on the FPGA board:</b> the speed measured on the machine. On the test board the BSMC runs at 50 or 100 MHz, the CPUs at their own clocks.`:`<b>No memory limit:</b> as a chip, at the same clock, with unlimited memory (for example HBM). Only the number of requests in flight counts.`;
-const H2=(t,tip)=>`<div class="h2row"><h2>${t}${tip?" "+INFO(tip):""}</h2></div><div class="ctlstack">${SW()}${YC()}</div>${ML++===0?`<p class="modeline">${MODELINE()}</p>`:""}`;
-const modeTxt=()=>M==="abs"?"Absolute: measured throughput per second.":"Per clock: throughput divided by clock (BSMC 50 or 100 MHz, RISC-V 50 MHz, A72 1.4 GHz, Ryzen 5.5 GHz)."
+const MODELINE=()=>M==="clk"?`<b>BSMC 2 GHz chiplet:</b> how the BSMC would perform as a ${ghzTxt()} chiplet, up to the memory limit. Scaled proportionally from its result measured on the board. The CPUs stay at the values measured at their own clocks.`:M==="abs"?`<b>BSMC 100 MHz FPGA:</b> the speed measured on the machine. On the test board the BSMC runs at 50 or 100 MHz, the CPUs at their own clocks.`:`<b>BSMC in HBM:</b> the BSMC as a ${ghzTxt()} chiplet integrated with HBM memory, with no memory cap. The CPUs stay at the values measured at their own clocks.`;
+const MLALL=()=>{const m0=M;const o=["clk","abs","ideal"].map(k=>{M=k;return `<span class="${k===m0?"on":""}"${k===m0?"":` aria-hidden="true"`}>${MODELINE()}</span>`}).join("");M=m0;return o};
+const H2=(t,tip)=>`<div class="h2row"><h2>${t}${tip?" "+INFO(tip):""}</h2></div><div class="ctlstack">${SW()}${YC()}</div>${ML++===0?`<div class="modeline mls">${MLALL()}</div>`:""}`;
+const modeTxt=()=>M==="abs"?"Absolute: measured throughput per second.":"Per clock: throughput divided by clock (BSMC 50 or 100 MHz, RISC-V 50 MHz, A72 1.4 GHz, Neoverse V2 2.8 GHz, V3 3.3 GHz, AMD Ryzen 5.5 GHz)."
 const MODEN={get abs(){return "at measured speed, each at its own clock"},get clk(){return CUR&&CUR.clk?`at the ARM A72 clock (${ghzTxt()}), with ${memOf()} cap`:`per clock at ${ghzTxt()}, with ${memOf()} cap`},get ideal(){return `at ${ghzTxt()}, no memory cap`}};
 function consList(t){
   const li=t.sets.map(s0=>{const {rows,val,b}=mk(t,s0);if(!b)return "";const bv=val(b);
@@ -471,9 +488,9 @@ function consList(t){
 function mk(t,s0){
     const rows=byOrd(s0.rows).map(r=>r[0]==="bsmc"&&(RAND.has(t.id)||(s0.ysc&&M==="ideal"))&&Y!==3?[r[0],r[1]*YK(),(r[2]?r[2]+", ":"")+Y+" Yonders [C]",r[3]]:r);
     const r1=rows.find(r=>r[0]==="ryzen");
-    const v55=r=>r[1]*clkOf()/(r[3]||P[r[0]].mhz);
+    const v55=r=>SCL(r[0])?r[1]*clkOf()/(r[3]||P[r[0]].mhz):r[1];
     const capd=r=>M==="clk"&&s0.cap&&v55(r)>Math.max(s0.cap,r[1]);
-    const val=r=>M==="abs"?r[1]:M==="ideal"?(r[0]==="ryzen16"?(r1?16*v55(r1):null):v55(r)):(capd(r)?Math.max(s0.cap,r[1]):v55(r));
+    const val=r=>M==="abs"?r[1]:M==="ideal"?v55(r):(capd(r)?Math.max(s0.cap,r[1]):v55(r));
     const lb=r=>lbl(r)+(capd(r)?` <span class="capb">${memOf()} cap</span>`:"");
     const b=rows.find(r=>r[0]==="bsmc");
     return {rows,val,lb,b};
@@ -481,6 +498,8 @@ function mk(t,s0){
 const APPS={"copy": [["Netflix", "video streaming", "Each server streams 400 Gb/s of video; memory speed sets the limit.", "https://papers.freebsd.org/2021/eurobsdcon/gallatin-netflix-freebsd-400gbps/", "Netflix"], ["ChatGPT-style AI", "text generation", "For every word it writes, it reads the whole model from memory.", "https://developer.nvidia.com/blog/mastering-llm-techniques-inference-optimization/", "NVIDIA"], ["Video games", "loading", "Levels and textures are moved in fast, which also loads the CPU.", "https://www.pcgamer.com/in-addition-to-fast-load-times-microsofts-directstorage-can-free-up-your-cpu-while-gaming/", "PC Gamer"], ["Weather", "forecasting", "Supercomputers move huge grids of atmospheric data.", "https://www.ecmwf.int/node/29141", "ECMWF"], ["Supercomputers", "memory benchmark", "Memory speed is measured worldwide with STREAM.", "https://www.cs.virginia.edu/stream/", "STREAM"]], "strides": [["Photos", "JPEG", "Every photo is compressed in 8x8 pixel blocks.", "https://www.freecodecamp.org/news/how-jpg-works-a4dbd2316f35/", "freeCodeCamp"], ["YouTube, Netflix", "video", "Video frames are encoded in blocks (AV1).", "https://aomedia.org/docs/AV1_ToolDescription_v11-clean.pdf", "AOMedia"], ["CT and MRI", "medical imaging", "Doctors slice the 3D scan from the side and from above.", "https://pubs.rsna.org/doi/10.1148/rg.255055044", "RSNA"], ["Maps", "satellite imagery", "Map and satellite images are assembled from tiles.", "https://developers.google.com/maps/documentation/javascript/coordinates", "Google Maps"], ["Phones", "image recognition", "Image windows are read out one by one for recognition.", "https://artificial-intelligence.sites.arm.com/computelibrary/v52.4.0/conv2d_heuristic.xhtml", "Arm"]], "embedding": [["YouTube", "recommendations", "“Recommended for you” comes from the videos you watched.", "https://research.google/pubs/deep-neural-networks-for-youtube-recommendations/", "Google Research"], ["TikTok", "For You feed", "Learns in real time from what you watch.", "https://ar5iv.labs.arxiv.org/html/2209.07663", "ByteDance"], ["Instagram, Facebook", "Reels, feed", "Recommendations gather from huge tables in the same way.", "https://arxiv.org/pdf/1906.00091", "Meta"], ["Netflix", "movie picks", "The home screen rows and title recommendations.", "https://help.netflix.com/en/node/100639", "Netflix"], ["Spotify", "music picks", "The weekly “Discover Weekly” playlist.", "https://newsroom.spotify.com/?p=13145", "Spotify"]], "remap": [["Cars", "360° camera", "Straightens four fisheye views and stitches them into a top-down view.", "https://ti.com/lit/pdf/spry270", "Texas Instruments"], ["Phones", "ultra-wide", "Corrects stretched faces at the edges of wide-angle photos.", "https://research.google/pubs/distortion-free-wide-angle-portrait-on-camera-phone/", "Google Research"], ["VR headsets", "Meta Quest", "Warps every frame to match the lens so the image looks sharp.", "https://developers.meta.com/horizon/documentation/unity/os-compositor/", "Meta"], ["Security cameras", "fisheye", "Turns a ceiling camera’s round view into normal views.", "https://www.axis.com/en-au/for-developers/axis-dewarping-sdk", "Axis"], ["Drones", "aerial photos", "Corrects lens distortion in aerial photos.", "https://www.github.com/dronemapper-io/dji-dewarp", "DJI dewarp"]], "search": [["Amazon", "online store", "At the Prime Day peak, every product page, cart and order is a fast lookup.", "https://aws.amazon.com/blogs/aws/all-the-numbers-amazon-prime-day-2026-powered-by-aws/", "AWS"], ["Uber", "finding cars", "Finds the cars closest to you by map cell.", "https://www.uber.com/gb/en/blog/h3/", "Uber"], ["Every website", "opening a page", "Your browser looks up the server address for the site name.", "https://developers.cloudflare.com/1.1.1.1/", "Cloudflare"], ["Passwords", "security", "Leaked passwords are checked against a list of hundreds of millions.", "https://haveibeenpwned.com/Passwords", "Have I Been Pwned"], ["Online games", "leaderboards", "Your rank comes from a sorted list in real time.", "https://redis.io/solutions/use-cases/leaderboards/", "Redis"]], "bfs": [["Facebook", "News Feed", "Walks from your friends to their posts and builds your feed.", "https://engineering.fb.com/2013/06/25/core-infra/tao-the-power-of-the-graph/", "Meta"], ["LinkedIn", "connection degree", "The “2nd-degree connection” label comes from walking the network.", "https://engineering.linkedin.com/blog/2023/how-liquid-connects-everything-so-our-members-can-do-anything", "LinkedIn"], ["Banks", "fraud detection", "Uncovers suspicious accounts linked by shared phones and addresses.", "https://neo4j.com/blog/fraud-detection/fighting-financial-fraud-with-graph-technology/", "Neo4j"], ["Navigation", "route planning", "Searches the road network for the best route.", "https://research.google/blog/efficient-partitioning-of-road-networks/", "Google Research"], ["Google Search", "new pages", "Finds new pages by following links across the web.", "https://developers.google.com/search/docs/fundamentals/how-search-works", "Google"]], "redis": [["X (Twitter)", "timeline", "Your timeline is served from here, at 39 million requests per second.", "https://highscalability.com/how-twitter-uses-redis-to-scale-105tb-ram-39mm-qps-10000-ins/", "High Scalability"], ["Instagram", "photos", "Links each photo to its uploader, across hundreds of millions of entries.", "https://instagram-engineering.com/storing-hundreds-of-millions-of-simple-key-value-pairs-in-redis-1091ae80f74c", "Instagram"], ["Uber", "trips", "Serves trip data at 40 million reads per second.", "https://www.uber.com/gb/en/blog/how-uber-serves-over-40-million-reads-per-second-using-an-integrated-cache/", "Uber"], ["Pinterest", "follows", "Who follows whom and what: billions of relationships.", "https://blogs.vmware.com/tanzu/using-redis-at-pinterest-for-billions-of-relationships/", "Pinterest"], ["Online stores", "shopping cart", "Your cart and login are fetched here on every click.", "https://redis.io/solutions/use-cases/session-store/", "Redis"]], "tf": [["Google Nest", "camera", "Tells people apart from pets.", "https://blog.google/products/google-nest/ask-techspert-how-do-nest-cams-know-people-pets/", "Google"], ["Google Meet", "video calls", "Blurs your background, right in the browser.", "https://research.google/blog/background-features-in-google-meet-powered-by-web-ml/", "Google Research"], ["Google Translate", "camera", "Translates signs live in the camera view.", "https://blog.google/products/translate/google-translates-instant-camera-translation-gets-upgrade/", "Google"], ["Pixel phones", "photos", "Photo processing and recognition run on the phone.", "https://developers.googleblog.com/en/litert-the-universal-framework-for-on-device-ai/", "Google"], ["Smart devices", "battery camera", "A tiny camera that signals when a person enters the view.", "https://blog.tensorflow.org/2019/10/visual-wake-words-with-tensorflow-lite_30.html", "TensorFlow"]]};
 const STAT={"copy": ["4–5%", "of CPU time", "in Google’s data centers; up to 66% in Redis, web servers and video encoding", "https://ipads.se.sjtu.edu.cn/_media/pub/sosp25-copier-preprint.pdf", "SOSP 2025"], "search": ["192 million", "lookups/s", "in Amazon’s database, on peak days", "https://aws.amazon.com/blogs/aws/all-the-numbers-amazon-prime-day-2026-powered-by-aws/", "AWS"], "redis": ["35 billion", "requests/s", "in Amazon’s Redis cache, on peak days", "https://aws.amazon.com/blogs/aws/all-the-numbers-amazon-prime-day-2026-powered-by-aws/", "AWS"], "embedding": ["1 billion", "ads/s", "scored by Meta’s ad retrieval", "https://engineering.fb.com/2026/10/28/ml-applications/meta-andromeda-next-gen-ads-retrieval-gpu-co-design/", "Meta"], "bfs": ["1 billion", "reads/s", "on Facebook’s social graph (latest published figure, 2013)", "https://engineering.fb.com/2013/06/25/core-infra/tao-the-power-of-the-graph/", "Meta"], "remap": ["63,000", "photos/s", "worldwide, 94% taken on phones", "https://petapixel.com/2025/06/18/the-number-of-photos-taken-in-2025-is-expected-to-exceed-two-trillion", "PetaPixel"], "strides": ["8 hours", "of video/s", "uploaded to YouTube", "https://digiday.com/marketing/as-youtube-turns-20-here-are-the-numbers-you-need-to-know", "Digiday"], "tf": ["Billions", "of users", "across 250K+ apps (LiteRT)", "https://developers.google.com/edge/litert", "Google"]};
 function appsBox(id){const a=APPS[id];if(!a)return"";const st=STAT[id];return `<div class="hB"><div class="stdk">Where it is used</div>${st?`<div class="stat"><span class="sn">${st[0]}</span><span class="su">${st[1]}</span><span class="sd">${st[2]} · <a href="${st[3]}" target="_blank" rel="noopener">${st[4]} ↗</a></span></div>`:""}<div class="tiles">${a.map(([n,k,d,u,src])=>`<a class="tile" href="${u}" target="_blank" rel="noopener"><span class="tn">${n}</span><span class="tk">${k}</span><span class="td">${d}</span><span class="ts">${src} ↗</span></a>`).join("")}</div></div>`}
+const FREE={redis:{0:{nv2:[[21.9,22.4],[93.2,95.3],[100,100]],nv3:[[9.0,17.8],[32.8,65.0],[65.6,100]]}},embedding:{0:{nv2:[[2.8,6.6],[12.0,27.9],[23.9,55.7]],nv3:[[1.3,10.9],[4.7,39.7],[9.5,79.3]]}},search:{1:{nv2:[[3.3,4.4],[14.1,18.6],[28.2,37.3]],nv3:[[1.5,3.7],[5.4,13.4],[10.8,26.7]]}}};const FREEN={nv2:96,nv3:192};const FREEG={nv2:"Graviton4",nv3:"Graviton5"};
+function freePct(t,s0,k){const f=(FREE[t.id]||{})[t.sets.indexOf(s0)];if(!f||!f[k])return null;return f[k][M==="abs"?0:M==="clk"?1:2].map(v=>Math.floor(Math.min(100,v*YK())))}
 function taskPage(t){
   CUR=t;
   let h=`<div class="eyebrow">Workload</div><h1>${t.title}</h1><p class="lede">${t.what}</p>
@@ -490,10 +509,11 @@ function taskPage(t){
   for(const s0 of t.sets){
     const {rows,val,lb,b}=mk(t,s0);
     h+=`${H2(s0.key)}<div class="grid2">`;
-    h+=`<div class="panel"><h3>Throughput <span class="info" tabindex="0" role="button" aria-label="Explanation"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="currentColor" opacity=".16"/><circle cx="8" cy="4.6" r="1.15" fill="currentColor"/><rect x="7" y="6.9" width="2" height="5.4" rx="1" fill="currentColor"/></svg><span class="tip" role="tooltip">${s0.unit}${M==="abs"?"":", all at 5.5 GHz"}, ${S==="lin"?"linear":"logarithmic"} scale. Longer bar = more.${M==="clk"&&s0.cap?" DDR5 cap here: "+nf(s0.cap)+" "+s0.unit+" [C]. "+DDR5:""}</span></span></h3>${logBars(rows.map(r=>({label:lb(r),v:val(r),c:P[r[0]].c})),{unit:s0.unit})}</div>`;
+    h+=`<div class="panel"><h3>Throughput <span class="info" tabindex="0" role="button" aria-label="Explanation"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="currentColor" opacity=".16"/><circle cx="8" cy="4.6" r="1.15" fill="currentColor"/><rect x="7" y="6.9" width="2" height="5.4" rx="1" fill="currentColor"/></svg><span class="tip" role="tooltip">${s0.unit}${M==="abs"?"":", BSMC at "+ghzTxt()+", CPUs at their own clocks"}, ${S==="lin"?"linear":"logarithmic"} scale. Longer bar = more.${M==="clk"&&s0.cap?" DDR5 cap here: "+nf(s0.cap)+" "+s0.unit+" [C]. "+DDR5:""}</span></span></h3>${logBars(rows.map(r=>({label:lb(r),v:val(r),c:P[r[0]].c,sq:freePct(t,s0,r[0])==null?null:true})),{unit:s0.unit})}</div>`;
     if(b){const bv=val(b);
-      h+=`<div class="panel"><h3>BSMC advantage <span class="info" tabindex="0" role="button" aria-label="Explanation"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="currentColor" opacity=".16"/><circle cx="8" cy="4.6" r="1.15" fill="currentColor"/><rect x="7" y="6.9" width="2" height="5.4" rx="1" fill="currentColor"/></svg><span class="tip" role="tooltip">BSMC divided by the platform. Green: BSMC ahead. Red: CPU ahead.</span></span></h3>${divBars(rows.map(r=>r[0]==="bsmc"?{label:lb(r),ref:true,c:"bsmc"}:{label:lb(r),v:val(r)==null?null:bv/val(r),c:r[0]}),{span:3})}</div>`;}
+      h+=`<div class="panel"><h3>BSMC advantage <span class="info" tabindex="0" role="button" aria-label="Explanation"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="currentColor" opacity=".16"/><circle cx="8" cy="4.6" r="1.15" fill="currentColor"/><rect x="7" y="6.9" width="2" height="5.4" rx="1" fill="currentColor"/></svg><span class="tip" role="tooltip">BSMC divided by the platform. Green: BSMC ahead. Red: CPU ahead.</span></span></h3>${divBars(rows.map(r=>r[0]==="bsmc"?{label:lb(r),ref:true,c:"bsmc"}:{label:lb(r),v:val(r)==null?null:bv/val(r),c:r[0],sq:freePct(t,s0,r[0]),sqn:FREEN[r[0]],sqg:FREEG[r[0]]}),{span:3})}</div>`;}
     h+=`</div>`;
+    if(freePct(t,s0,"nv2")!=null)h+=`<p class="freep">The squares: the share of the server's cores one BSMC frees up for computing. The value depends on the server load: green is the lowest, blue the highest value. Red: cores working on the task. Calculated from measured data, for the planned BSMC version.</p>`;
   }
   if(t.extra)h+=`<p class="note" style="margin-top:14px">${t.extra}</p>`;
 
@@ -552,17 +572,19 @@ function methodPage(){
    ["bsmc","BSMC","50 / 100 MHz","in this test",["On FPGA, AMD Versal VPK120 board","Three 64 KB Yonder SmartCache™ units (192 KB in total)","Three LPDDR4 memories"]],
    ["riscv","RISC-V","50 MHz","1 core",["On the same FPGA, next to the BSMC","No cache, no floating-point unit"]],
    ["a72","ARM Cortex-A72","1.4 GHz","1 core",["The Versal chip's built-in CPU","Bare metal, caches enabled"]],
-   ["ryzen","AMD Ryzen 9 7950X","5.5 GHz","measured: 5.57 / 5.41 GHz (1 / 16 cores)",["16 cores, 64 MB L3 cache, dual-channel DDR5","Ubuntu, gcc -O3 -march=native, stock system settings"]]
+   ["ryzen","AMD Ryzen 9 7950X","5.5 GHz","",["16 cores, 64 MB L3 cache, dual-channel DDR5","Ubuntu, gcc -O3 -march=native, stock system settings"]],
+   ["nv2","ARM Neoverse V2","2.8 GHz","",["AWS Graviton4 server chip (r8g.metal-24xl): 96 cores","64 KB L1 and 2 MB L2 per core, 36 MB shared L3 cache","754 GB memory, 12 channels of DDR5-5600","Measured memory latency: 115 ns idle, 173 ns under load","Linux (Amazon Linux 2023), gcc -O3 -march=native"]],
+   ["nv3","ARM Neoverse V3 (2026)","3.3 GHz","",["AWS Graviton5 server chip (r9g.metal-48xl): 192 cores","64 KB L1 and 2 MB L2 per core, 2 × 96 MB L3 cache","1509 GB memory, 12 channels of DDR5-8800","Measured memory latency: 101 ns idle, 202 ns under load","Linux (Amazon Linux 2023), gcc -O3 -march=native"]]
   ];
   return `<div class="eyebrow">Methodology</div><h1>How we measured</h1>
-  <p class="lede">The tests measure <b>data access</b>, not the compute capacity of the CPUs. The selected workloads are <b>widely used data-handling tasks with almost no computation</b>, the kind that hold back today's computers. Every platform runs the same C code on the same data. Outputs are compared by checksum and are bit-exact across platforms and code levels.</p>
+  <p class="lede">The tests measure <b>data access</b>, not the compute capacity of the CPUs. The selected workloads are <b>widely used data-handling tasks with almost no computation</b>, the kind that hold back today's computers. Every platform runs the same C code on the same data (for the ARM Neoverse differences see the measurement rules). Outputs are compared by checksum and are bit-exact across platforms and code levels.</p>
   <h2>Platforms</h2>
   <div class="specs">${PL.map(([k,n,c,cs,li])=>`<div class="spec panel tinted t-${k}"><div class="spec-h"><h3>${n}</h3><div class="spec-c">${c}<small>${cs}</small></div></div><ul>${li.map(x=>`<li>${x}</li>`).join("")}</ul></div>`).join("")}</div>
   <h2>Code levels</h2>
   <p>The BSMC is compared against <b>the fastest code on each CPU</b>: whichever of the three levels gave the best result on that platform. The charts show under each platform name which code ran. The BSMC runs the BSMC version of the task.</p>
   <dl class="defs">
    <dt>Naive</dt><dd>The core of the task in simple, portable C, without platform-specific optimization.</dd>
-   <dt>Optimized</dt><dd>The naive code tuned for the platform: SIMD (Ryzen AVX2/VNNI, A72 NEON), software prefetching, multithreading.</dd>
+   <dt>Optimized</dt><dd>The naive code tuned for the platform: SIMD (AMD Ryzen AVX2/VNNI, A72 and Neoverse NEON), software prefetching, multithreading.</dd>
    <dt>Standard</dt><dd>The relevant function of a widely used package, extracted unmodified (OpenCV, FBGEMM, Redis, GAP, TensorFlow Lite Micro, stream.c). Output is bit-exact with the original package.</dd>
    <dt>BSMC</dt><dd>The same task: the BSMC handles data access, the CPU does the computation. On the test board that CPU is the RISC-V. Since the tests measure data access, rows marked “gather” show BSMC data access; the full task (data access and computation together) is listed separately.</dd>
   </dl>
@@ -571,12 +593,13 @@ function methodPage(){
    <dt>Repetition</dt><dd>Every value is the best of three runs.</dd>
    <dt>Cache</dt><dd>Every run gets a fresh, random request stream. Caches accelerate repeated access, but in workloads on large datasets data is rarely reused. The measurement reflects this real-world situation.</dd>
    <dt>Verification</dt><dd>Every output is checked against the reference by checksum.</dd>
+   <dt>ARM Neoverse</dt><dd>The Neoverse rows were measured on 2026-11-25 on rented AWS servers (Graviton4 and Graviton5), under Linux, on 1 core, with the same source code. Some tables are larger there: hash and tree lookup 67 M keys, strided reads on a 2 GB table, Redis GET 16.8 M keys, copy on a 1 GB array. Remap and TF CNN are not shown for these machines: they are mobile and embedded workloads.</dd>
   </dl>
   <h2>Views</h2>
   <dl class="defs">
-   <dt>Absolute</dt><dd>Measured throughput per second, each platform at its own clock.</dd>
-   <dt>Per clock <span class="tag">[C]</span></dt><dd>All platforms at 5.5 GHz: measured throughput scaled linearly with clock, capped at the measured limit of the Ryzen's DDR5 memory (684 M cache lines/s random, 54-70 GB/s sequential). On the Remap page the common clock is 1.4 GHz and the cap is the board's LPDDR4 memory.</dd>
-   <dt>No memory cap <span class="tag">[C]</span></dt><dd>The same without a memory cap, e.g. with HBM: only the number of requests counts. The Ryzen (16 cores) value is then 16 times the single-core value.</dd>
+   <dt>BSMC 100 MHz FPGA</dt><dd>Measured throughput per second, each platform at its own clock.</dd>
+   <dt>BSMC 2 GHz chiplet</dt><dd>The BSMC as a 2 GHz chiplet: its throughput measured on the board scaled linearly with clock, capped at the measured limit of the AMD Ryzen's DDR5 memory (684 M cache lines/s random, 54-70 GB/s sequential). Every CPU stays at the value measured at its own clock. On the Remap page the cap is the board's LPDDR4 memory.</dd>
+   <dt>BSMC in HBM</dt><dd>The same integrated with HBM memory, without a memory cap.</dd>
   </dl>
   <h2>Notation</h2>
   <dl class="defs">
@@ -588,25 +611,25 @@ function methodPage(){
 
 /* ---------- race (hero) ---------- */
 const RACE={
- redis:{n:"Redis GET",u:"GET",cap:171,rows:[["bsmc",3.0,100],["ryzen",3.95],["ryzen16",49.4],["a72",1.20],["riscv",0.019]]},
- hash:{n:"Hash lookup",u:"lookups",cap:684,rows:[["bsmc",80.1],["ryzen",113.7],["ryzen16",624.8],["a72",21.5],["riscv",0.724]]},
- bfs:{n:"Graph traversal",u:"edges",cap:684,rows:[["bsmc",65.5],["ryzen",380.2],["a72",29.6],["riscv",1.17]]},
+ redis:{n:"Redis GET",u:"GET",cap:171,rows:[["bsmc",3.0,100],["ryzen",3.95],["ryzen16",49.4],["a72",1.20],["nv2",3.1],["nv3",3.8],["riscv",0.019]]},
+ hash:{n:"Hash lookup",u:"lookups",cap:684,rows:[["bsmc",80.1],["ryzen",113.7],["ryzen16",624.8],["a72",21.5],["nv2",89.0],["nv3",86.0],["riscv",0.724]]},
+ bfs:{n:"Graph traversal",u:"edges",cap:684,rows:[["bsmc",65.5],["ryzen",380.2],["a72",29.6],["nv2",295.3],["nv3",351.9],["riscv",1.17]]},
  remap:{n:"Remap, random",u:"pixels",cap:342,rows:[["bsmc",101,100],["a72",17.4],["riscv",0.44]]}
 };
-const HC={bsmc:"#5b93f5",ryzen:"#c49bff",ryzen16:"#a98ae0",a72:"#95d600",riscv:"#f2b826"};
+const HC={bsmc:"#5b93f5",ryzen:"#c49bff",ryzen16:"#a98ae0",a72:"#95d600",riscv:"#f2b826",nv2:"#35c9c9",nv3:"#1b93a3"};
 let race={t:"redis",m:"real",dots:[],acc:{},raf:0,last:0,cnt:{}};
-function raceRates(){const R=RACE[race.t];const at=(k,v,m)=>v*GHZ/(m||P[k].mhz);const r1=(R.rows.find(r=>r[0]==="ryzen")||[0,0])[1];return byOrd(R.rows).map(([k,v,m])=>[k,k==="bsmc"?v*YK():v,m]).map(([k,v,m])=>({k,m,v:race.m==="real"?v:race.m==="ideal"?(k==="ryzen16"?16*at("ryzen",r1):at(k,v,m)):Math.min(at(k,v,m),Math.max(R.cap,v))}))}
+function raceRates(){const R=RACE[race.t];const at=(k,v,m)=>SCL(k)?v*GHZ/(m||P[k].mhz):v;const r1=(R.rows.find(r=>r[0]==="ryzen")||[0,0])[1];return byOrd(R.rows).map(([k,v,m])=>[k,k==="bsmc"?v*YK():v,m]).map(([k,v,m])=>({k,m,v:race.m==="real"?v:race.m==="ideal"?at(k,v,m):Math.min(at(k,v,m),Math.max(R.cap,v))}))}
 function raceCaption(){
   const R=RACE[race.t],rs=raceRates(),b=rs[0].v;
   const nm=k=>`<b style="color:${HC[k]}">${P[k].n}</b>`;
-  const head=race.m==="real"?"Real speed":race.m==="ideal"?"All at 5.5 GHz, no memory cap":"All at 5.5 GHz, DDR5 cap";
+  const head=race.m==="real"?"Real speed":race.m==="ideal"?"BSMC 2 GHz in HBM":"BSMC 2 GHz chiplet, DDR5 cap";
   document.getElementById("rcap").innerHTML=`<div><span class="rh">${head}, M ${R.u}/s</span>${rs.map(r=>`<span class="it">${nm(r.k)} ${nf(r.v)}</span>`).join("")}</div><div><span class="rh">BSMC advantage</span>${rs.slice(1).map(r=>`<span class="it">${nm(r.k)} ${xf(b/r.v)}</span>`).join("")}</div>`;
 }
 function raceStart(){
   const cv=document.getElementById("race");if(!cv)return;
   const ctx=cv.getContext("2d");
   const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
-  function size(){const w=cv.clientWidth||600,dpr=devicePixelRatio||1,h=Math.round(Math.max(210,Math.min(260,w*0.34)));cv.width=w*dpr;cv.height=h*dpr;cv.style.height=h+"px";ctx.setTransform(dpr,0,0,dpr,0,0);race.W=w;race.H=h}
+  function size(){const w=cv.clientWidth||600,dpr=devicePixelRatio||1,h=Math.round(Math.max(290,Math.min(330,w*0.42)));cv.width=w*dpr;cv.height=h*dpr;cv.style.height=h+"px";ctx.setTransform(dpr,0,0,dpr,0,0);race.W=w;race.H=h}
   size();addEventListener("resize",size);
   race.m=M==="abs"?"real":M;race.dots=[];race.acc={};race.cnt={};
   cancelAnimationFrame(race.raf);race.last=performance.now();
@@ -623,7 +646,7 @@ function raceStart(){
       ctx.fillStyle=HC[r.k];ctx.font="600 13px 'IBM Plex Sans Condensed',sans-serif";ctx.textBaseline="middle";
       ctx.fillText(P[r.k].n,4,y-8);
       ctx.fillStyle="#8fa2ad";ctx.font="500 12px 'IBM Plex Mono',monospace";
-      ctx.fillText(nf(r.v)+" M/s"+(race.m!=="real"?"":r.m?` · ${r.m} MHz`:r.k==="bsmc"||r.k==="riscv"?" · 50 MHz":r.k==="a72"?" · 1.4 GHz":" · 5.5 GHz"),4,y+9);
+      ctx.fillText(nf(r.v)+" M/s"+(race.m!=="real"&&SCL(r.k)?" · 2 GHz":r.m?` · ${r.m} MHz`:r.k==="bsmc"||r.k==="riscv"?" · 50 MHz":" · "+HZ[r.k]),4,y+9);
       if(reduce){const w=Math.max(2,(x1-x0)*Math.log10(1+r.v/max*999)/3);ctx.fillStyle=HC[r.k];ctx.fillRect(x0,y-laneH*0.2,w,laneH*0.4)}
     });
     if(!reduce){
@@ -645,7 +668,7 @@ document.addEventListener("DOMContentLoaded",()=>{});
 const PAGES=[{id:"overview",nav:"Overview",r:overview},{id:"cpu",nav:"CPU + BSMC",r:cpuPage},...T.map(t=>({id:t.id,nav:t.nav,r:()=>taskPage(t)})),{id:"method",nav:"Methodology",r:methodPage}];
 // headline result per page, shown in the menu and on the overview cards
 const HEAD={cpu:["2-6 cores","of work on one A72"],copy:["2.1x","vs A72"],strides:["2.9x","vs A72"],embedding:["3.5x","vs A72"],remap:["5.8x","vs A72"],search:["3.7x","vs A72"],bfs:["2.2x","vs A72"],redis:["2.5x","vs A72"],tf:["5.6x","vs RISC-V"]};
-const FAQ=`<h2>Frequently asked questions</h2><div class="faq"><details><summary>Why compare at 5.5 GHz when the board runs at 100 MHz?</summary><p>The product is a chip, where the BSMC runs at the same clock as the CPU. On the test board it runs on an FPGA, so we scale the measured result proportionally to the CPU clock, up to the measured memory limit.</p></details><details><summary>Where can I see the measured numbers?</summary><p>Under “Measured on FPGA board”. There every number is measured on the machine, each platform at its own clock.</p></details><details><summary>What does “No memory limit” mean?</summary><p>As a chip, with unlimited memory, for example next to HBM. Then only the number of requests a platform can keep in flight counts. The 16-core Ryzen here is 16 × one core.</p></details><details><summary>What is the Yonder SmartCache™, and what do 5 and 10 Yonders mean?</summary><p>The unit of the BSMC. The measurements used three 64 KB units; the 5 and 10 Yonder buttons show what more units would bring, scaled proportionally.</p></details></div>`;
+const FAQ=`<h2>Frequently asked questions</h2><div class="faq"><details><summary>Why show the BSMC at 2 GHz when the board runs at 100 MHz?</summary><p>The product is a chiplet. On the test board the BSMC runs on an FPGA, so we scale its measured result linearly to 2 GHz, capped at the measured memory limit. The CPU numbers are not scaled: each stays at the value measured at its own clock.</p></details><details><summary>Where can I see the measured numbers?</summary><p>Under “BSMC 100 MHz FPGA”. There every number is measured on the machine, each platform at its own clock.</p></details><details><summary>What does “BSMC in HBM” mean?</summary><p>The BSMC as a 2 GHz chiplet integrated with HBM memory: the memory cap does not hold it back. The CPUs stay at the values measured at their own clocks.</p></details><details><summary>What is the Yonder SmartCache™, and what do 5 and 10 Yonders mean?</summary><p>The unit of the BSMC. The measurements used three 64 KB units; the 5 and 10 Yonder buttons show what more units would bring, scaled proportionally.</p></details></div>`;
 const CARDS=()=>`<h2>Explore the details</h2><p class="muted">Measured results for each workload, against every CPU, from several views.</p><div class="navcards">${PAGES.filter(p=>HEAD[p.id]).map(p=>`<a class="navcard" href="#${p.id}"><span class="ncn">${p.nav}</span><span class="ncx">${HEAD[p.id][0]}</span><span class="ncs">${HEAD[p.id][1]}</span><span class="nco">Open →</span></a>`).join("")}</div>`;
 document.getElementById("nav").innerHTML=PAGES.map(p=>`<a href="#${p.id}" data-id="${p.id}">${p.nav}</a>`).join("");
 function show(keep){
@@ -653,7 +676,7 @@ function show(keep){
   const pg=PAGES.find(p=>p.id===id)||PAGES[0];
   const i=PAGES.indexOf(pg), prev=PAGES[i-1], next=PAGES[i+1];
   CUR=null;ML=0;
-  document.getElementById("main").innerHTML=pg.r()+FAQ+(pg.id==="overview"?CARDS():"")+`<footer>${pg.id==="method"?"All numbers measured on hardware (2026-11-19), except [C] calculated and [E] estimated values.":""}<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:10px">${prev?`<a href="#${prev.id}">← ${prev.nav}</a>`:"<span></span>"}${next?`<a class="nextbtn" href="#${next.id}"><small>Next</small>${next.nav} →</a>`:""}</div><div style="margin-top:14px;text-align:center">© 2026 Blueshift Memory</div></footer>`;
+  document.getElementById("main").innerHTML=pg.r()+FAQ+(pg.id==="overview"?CARDS():"")+`<footer>${pg.id==="method"?"All numbers measured on hardware (2026-11-19; ARM Neoverse: 2026-11-25), except [C] calculated and [E] estimated values.":""}<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:10px">${prev?`<a href="#${prev.id}">← ${prev.nav}</a>`:"<span></span>"}${next?`<a class="nextbtn" href="#${next.id}"><small>Next</small>${next.nav} →</a>`:""}</div><div style="margin-top:14px;text-align:center">© 2026 Blueshift Memory</div></footer>`;
   document.querySelectorAll("#nav a").forEach(a=>a.toggleAttribute("aria-current",a.dataset.id===pg.id)||a.removeAttribute("aria-current"));
   document.querySelectorAll("#nav a").forEach(a=>{if(a.dataset.id===pg.id)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
   document.querySelectorAll(".info .tip").forEach(t=>{if(t.dataset.split)return;t.dataset.split=1;t.innerHTML=t.innerHTML.split(/(?<=[.!?:])\s+(?=[A-Z“])/).map(x=>`<span class="ln">${x}</span>`).join("")});
@@ -664,7 +687,7 @@ function show(keep){
   if(!keep)window.scrollTo(0,0);
 }
 
-const BRRE=/\b(AMD Ryzen|Ryzen|RISC-V|Cortex-A72|A72|ARM)(?![A-Za-z0-9])/g;
+const BRRE=/\b(AMD Ryzen|Ryzen|RISC-V|ARM Neoverse V[123]|Neoverse V[123]|Neoverse|Cortex-A72|A72|ARM)(?![A-Za-z0-9])/g;
 function colorBrands(root){
   if(!root)return;
   const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const p=n.parentElement;if(!p||p.closest("svg,script,style,nav,button,.br,.val,.scale"))return NodeFilter.FILTER_REJECT;BRRE.lastIndex=0;return BRRE.test(n.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT}});
@@ -678,7 +701,7 @@ function colorBrands(root){
     for(const m of t.matchAll(BRRE)){
       if(m.index>last)f.appendChild(document.createTextNode(t.slice(last,m.index)));
       const sp=document.createElement("span");
-      const k=/Ryzen/.test(m[1])?"ryzen":m[1]==="RISC-V"?"riscv":"a72";
+      const k=/Ryzen/.test(m[1])?"ryzen":/Neoverse/.test(m[1])?"nv":m[1]==="RISC-V"?"riscv":"a72";
       sp.className="br br-"+k;
       sp.textContent=m[1];
       f.appendChild(sp);
