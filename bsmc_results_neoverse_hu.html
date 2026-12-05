@@ -1,0 +1,725 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-55KLB92Z"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+<title>BSMC összevetés</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: lab-report pages, sticky task nav, one column of text + full-width charts; platforms carry fixed colors everywhere */
+:root{
+  --bg:#f5f7f8; --surface:#ffffff; --fg:#14202a; --muted:#56656f; --line:#d5dde2; --track:#e7ecef;
+  --bsmc:#1d5fd6; --riscv:#c99300; --a72:#5f9e00; --ryzen:#7d3cc8; --ryzen16:#b896e8; --nv2:#0b8c8c; --nv3:#06606e;
+  --good:#1f8a4c; --bad:#b8433a; --good-bg:#dcefe3; --bad-bg:#f6dfdc; --good-fg:#1f8a4c; --bad-fg:#b8433a; --neutral-bg:#eef1f3;
+  --f-head:"IBM Plex Sans Condensed","Arial Narrow",Arial,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f161b; --surface:#16212a; --fg:#e4ebef; --muted:#97a6b0; --line:#2b3a45; --track:#22303a;
+  --bsmc:#5b93f5; --riscv:#f2b826; --a72:#95d600; --ryzen:#b57cff; --ryzen16:#7d55b8; --nv2:#35c9c9; --nv3:#1b93a3;
+  --good:#4fbf7c; --bad:#e0766c; --good-bg:#183327; --bad-bg:#3a2220; --good-fg:#5fcf8c; --bad-fg:#ef8a80; --neutral-bg:#1d2a33; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f161b; --surface:#16212a; --fg:#e4ebef; --muted:#97a6b0; --line:#2b3a45; --track:#22303a;
+  --bsmc:#5b93f5; --riscv:#f2b826; --a72:#95d600; --ryzen:#b57cff; --ryzen16:#7d55b8; --nv2:#35c9c9; --nv3:#1b93a3;
+  --good:#4fbf7c; --bad:#e0766c; --good-bg:#183327; --bad-bg:#3a2220; --good-fg:#5fcf8c; --bad-fg:#ef8a80; --neutral-bg:#1d2a33; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.55 var(--f-body);font-variant-numeric:tabular-nums}
+.wrap{max-width:980px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 56px}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.top .wrap{padding-block:10px;display:flex;flex-direction:column;gap:8px}
+.brand{font:600 15px/1.2 var(--f-head);letter-spacing:.02em;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.brand small{font:400 12px var(--f-mono);color:var(--muted)}
+nav{display:flex;gap:5px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+nav a{flex:none;display:flex;flex-direction:column;justify-content:center;gap:1px;min-height:44px;font:600 13.5px/1.2 var(--f-body);color:var(--fg);text-decoration:none;padding:6px 9px;border-radius:8px;border:1px solid var(--line);background:var(--surface)}
+nav a .nx{font:600 12px/1.2 var(--f-mono);color:var(--bsmc)}
+nav a:hover{border-color:var(--bsmc)}
+nav a[aria-current="page"]{color:#fff;background:var(--bsmc);border-color:var(--bsmc)}
+nav a[aria-current="page"] .nx{color:#fff}
+@media (min-width:700px){nav{flex-wrap:wrap;overflow:visible}}
+@media (max-width:699px){nav{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent);padding-right:40px}}
+.navcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-top:12px}
+.navcard{display:flex;flex-direction:column;gap:2px;padding:14px;border:1px solid var(--line);border-top:3px solid var(--bsmc);border-radius:10px;background:var(--surface);color:var(--fg);text-decoration:none;transition:border-color .15s,transform .15s}
+.navcard:hover{border-color:var(--bsmc);transform:translateY(-2px)}
+.navcard .ncn{font:600 15px/1.25 var(--f-head)}
+.navcard .ncx{font:700 28px/1.1 var(--f-head);color:var(--bsmc);margin-top:4px}
+.navcard .ncs{font-size:12.5px;color:var(--muted)}
+.navcard .nco{margin-top:8px;font-size:13px;font-weight:600;color:var(--bsmc)}
+footer a.nextbtn{display:inline-flex;flex-direction:column;align-items:flex-end;padding:12px 18px;border-radius:10px;background:var(--bsmc);color:#fff;text-decoration:none;font:600 17px/1.25 var(--f-head)}
+footer a.nextbtn small{font:500 12px var(--f-body);opacity:.9}
+footer a.nextbtn:hover{filter:brightness(1.08)}
+nav a:focus-visible,button:focus-visible{outline:2px solid var(--bsmc);outline-offset:2px}
+h1{font:700 clamp(28px,4.4vw,40px)/1.1 var(--f-head);margin:28px 0 8px;text-wrap:balance;letter-spacing:-.01em}
+h2{font:600 22px/1.2 var(--f-head);margin:34px 0 6px;text-wrap:balance}
+h3{font:600 16px/1.3 var(--f-head);margin:0 0 2px;letter-spacing:.01em}
+p{margin:8px 0}
+.lede{font-size:17px;color:var(--fg)}
+.muted{color:var(--muted)}
+.eyebrow{font:500 11px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:24px}
+ul.cons{list-style:none;padding:0;margin:12px 0;display:grid;gap:8px}
+ul.cons li{padding:8px 12px;border-left:3px solid var(--bsmc);background:var(--surface)}
+ul.cons.auto li{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline}
+ul.cons.auto .ck{font-weight:600;min-width:210px}
+ul.cons.auto .cl{display:flex;flex-wrap:wrap;gap:4px 16px}
+ul.cons.auto .ci{white-space:nowrap}
+ul.cons.auto .gd{color:var(--good-fg);font:600 14px var(--f-mono)}ul.cons.auto .bd{color:var(--bad-fg);font:600 14px var(--f-mono)}
+ul.cons.auto li.neg{display:block}
+ul.cons li.neg{border-left-color:var(--muted)}
+.tag{font:500 11px var(--f-mono);padding:1px 5px;border-radius:4px;background:var(--neutral-bg);color:var(--muted);white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted);margin:10px 0}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:12px;height:12px;border-radius:3px;display:inline-block}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:16px;margin-top:14px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 14px 12px;min-width:0}
+.panel .sub{font-size:13px;line-height:1.4;color:var(--muted);margin:0 0 10px;min-height:2.8em}
+.chart{display:grid;gap:7px}
+.row{display:grid;grid-template-columns:minmax(96px,34%) 1fr;gap:8px;align-items:center;min-height:34px}
+.row .lbl{font-size:13px;line-height:1.25;min-width:0}
+.row .lbl b{font-weight:600}
+.track{position:relative;height:22px;background:var(--track);border-radius:3px;overflow:hidden}
+.bar{position:absolute;top:0;bottom:0;left:0;border-radius:3px}
+.val{position:absolute;top:50%;transform:translateY(-50%);font:500 12px var(--f-mono);white-space:nowrap;color:var(--fg);padding:0 5px}
+.tick{position:absolute;top:0;bottom:0;width:1px;background:var(--line);opacity:.9}
+.axis{display:grid;grid-template-columns:minmax(96px,34%) 1fr;gap:8px}
+.axis .scale{position:relative;height:16px;font:400 10.5px var(--f-mono);color:var(--muted)}
+.axis .scale span{position:absolute;transform:translateX(-50%);white-space:nowrap}.axis .scale span:first-child{transform:none}.axis .scale span:last-child{transform:translateX(-100%)}
+.mid{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--muted);left:50%}
+.c-bsmc{background:var(--bsmc)}.c-riscv{background:var(--riscv)}.c-a72{background:var(--a72)}.c-ryzen{background:var(--ryzen)}.c-ryzen16{background:var(--ryzen16)}.c-nv2{background:var(--nv2)}.c-nv3{background:var(--nv3)}
+.t-riscv{--tint:var(--riscv)}.t-a72{--tint:var(--a72)}.t-ryzen{--tint:var(--ryzen)}.t-ryzen16{--tint:var(--ryzen16)}.t-nv2{--tint:var(--nv2)}.t-nv3{--tint:var(--nv3)}.t-bsmc{--tint:var(--bsmc)}
+.panel.tinted{background:color-mix(in srgb,var(--tint) 9%,var(--surface));border-color:color-mix(in srgb,var(--tint) 45%,var(--line))}
+.row.tinted .track,.panel.tinted .track{background:var(--surface)}
+.chart.bands{gap:0}
+.row.tinted{background:color-mix(in srgb,var(--tint) 22%,var(--surface));margin:0 -8px;padding:5px 8px;min-height:44px}
+.chart.bands .row.tinted:first-child{border-radius:6px 6px 0 0}.chart.bands .row.tinted:nth-last-child(2){border-radius:0 0 6px 6px}
+.c-good{background:var(--good)}.c-bad{background:var(--bad)}
+.modeline{margin:2px 0 10px;padding:8px 12px;border-left:3px solid var(--bsmc);background:var(--surface);border-radius:0 6px 6px 0;font-size:14px}
+.mls{display:grid}.mls>span{grid-area:1/1;visibility:hidden}.mls>span.on{visibility:visible}
+.sq{grid-column:2;height:52px;display:flex;gap:12px;align-items:center;min-width:0}.sqg{display:grid;grid-template-columns:repeat(20,6px);grid-auto-rows:6px;gap:2px;flex:none}.sqg i{border-radius:1.5px;background:var(--bad)}.sqg i.on{background:var(--bsmc)}.sqg i.lo{background:var(--good)}.sqt{font-size:12px;line-height:1.25;color:var(--muted);white-space:nowrap}.sqt b{display:block;font:700 24px/1 var(--f-body);color:var(--bsmc);margin-bottom:3px}.sql{grid-column:1;font-size:13px;line-height:1.25;align-self:center}@media (max-width:520px){.sq,.sql{grid-column:1/-1}}.freep{margin:10px 0 0;font-size:13px;color:var(--muted)}
+.modeline.dark{background:transparent;color:#c9d4dc;margin-top:12px}
+.faq details{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:10px 14px;margin:8px 0}
+.faq summary{cursor:pointer;font-weight:600}
+.faq details p{margin:8px 0 2px;color:var(--fg)}
+.h2row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:34px 0 6px}
+.h2row h2{margin:0}
+.ctlstack{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin:8px 0 10px}
+.ctlstack .mode{margin-left:0;max-width:100%;flex-wrap:wrap}
+@media (max-width:520px){.ctlstack .mode button{padding:5px 9px;font-size:12.5px}}
+.h2row .mode{margin-left:0}
+.capb{font:500 10.5px var(--f-mono);color:var(--muted);white-space:nowrap}
+.h2row .rgt{margin-left:auto;display:inline-flex;gap:8px;flex-wrap:wrap}.h2row .rgt .mode{margin-left:0}
+.mode{display:inline-flex;border:1px solid var(--line);border-radius:7px;margin-left:auto;position:relative}
+.mode button:first-child{border-radius:6px 0 0 6px}.mode button:last-child{border-radius:0 6px 6px 0}
+.mode button{display:inline-flex;align-items:center}
+.mode button{white-space:nowrap}.mode button .info{color:inherit}
+.info:hover,.info:focus,.info:focus-within{z-index:50}.info .tip{z-index:50}
+@media (max-width:520px){.mode button{padding:5px 6px;font-size:12.5px}.hero{padding:18px 12px 14px}}
+.mode button{font:500 13px var(--f-body);color:var(--muted);background:var(--surface);border:0;padding:5px 12px;cursor:pointer}
+.mode button+button{border-left:1px solid var(--line)}
+.mode button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:16px;margin-top:14px}
+.grid3 .row{grid-template-columns:44% 1fr}
+.hz{font:500 11px "IBM Plex Mono",monospace;color:var(--muted);white-space:nowrap;margin-left:4px}
+.info{position:relative;display:inline-flex;vertical-align:-1px;margin-left:5px;color:var(--muted);cursor:help;line-height:0}
+.info .tip{display:none;position:absolute;left:-8px;top:calc(100% + 8px);z-index:20;width:max-content;max-width:min(640px,calc(100vw - 32px));background:var(--fg);color:var(--bg);font:400 13px/1.45 var(--f-body);font-style:normal;padding:8px 11px;border-radius:7px;box-shadow:0 6px 20px rgba(0,0,0,.18);text-align:left;white-space:normal}
+.info .tip::before{content:"";position:absolute;left:12px;top:-5px;width:10px;height:10px;background:var(--fg);transform:rotate(45deg)}
+.info:hover .tip,.info:focus .tip,.info:focus-within .tip{display:block}
+.info:hover,.info:focus{color:var(--bsmc);outline:none}
+@media (max-width:620px){h2,h3{position:relative}.info{position:static}.info .tip{left:0;max-width:calc(100vw - 64px)}.info .tip::before{display:none}}
+.info .tip .ln{display:block}.info .tip .ln+.ln{margin-top:3px}
+.info .tip .tag{background:transparent;color:inherit;border:1px solid currentColor}
+.grid3.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr))}
+.grid3 .lbl a{color:inherit;text-decoration:none}
+.persp{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 6px}
+.persp button{font:500 13px var(--f-body);color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 11px;cursor:pointer}
+.persp button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.tablewrap{overflow-x:auto;margin-top:12px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:13px;min-width:640px}
+th,td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+thead th{font:500 11.5px var(--f-mono);color:var(--muted);text-transform:uppercase;letter-spacing:.04em;vertical-align:bottom}
+tbody tr:last-child td{border-bottom:0}
+td.h{font-family:var(--f-mono);font-weight:500}
+td.up{background:var(--good-bg);color:var(--good-fg)}
+td.dn{background:var(--bad-bg);color:var(--bad-fg)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;margin-top:16px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.kpi .n{font:700 30px/1.1 var(--f-head);color:var(--bsmc)}
+.kpi .t{font-size:13px;color:var(--muted);margin-top:4px}
+.note{font-size:13px;color:var(--muted)}
+.view[hidden]{display:none}
+.hero{--h-bg:#0b1318;--h-fg:#e9f1f4;--h-mut:#8fa2ad;--h-line:#22323c;background:var(--h-bg);color:var(--h-fg);border-radius:10px;margin-top:20px;padding:22px 20px 18px;position:relative}
+.hero h1{margin:6px 0 6px;color:var(--h-fg);font-size:clamp(30px,5.6vw,54px);line-height:1.05;text-wrap:balance}
+.hero h1 em{font-style:normal;color:#5b93f5}
+.hero p{color:var(--h-mut)}
+.hero .eyebrow{color:#5b93f5;margin-top:0}
+.race{margin-top:14px}
+.race canvas{display:block;width:100%;height:auto}
+.rctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px}
+.rctl button{font:500 13px var(--f-body);color:var(--h-fg);background:transparent;border:1px solid var(--h-line);border-radius:6px;padding:6px 11px;cursor:pointer}
+.rctl button[aria-pressed="true"]{background:var(--h-fg);color:var(--h-bg);border-color:var(--h-fg)}
+.rctl .mode{border-color:var(--h-line);margin-left:0;max-width:100%;flex-wrap:wrap}.rctl .mode button{border:0;border-radius:0;background:transparent;color:var(--h-mut)}.rctl .mode button+button{border-left:1px solid var(--h-line)}.rctl .mode button[aria-pressed="true"]{background:var(--h-fg);color:var(--h-bg)}
+.rctl .sep{width:1px;height:22px;background:var(--h-line);margin:0 6px}
+.rcap{font:400 13px var(--f-mono);color:var(--h-fg);margin-top:12px;display:grid;gap:6px}
+.rcap div{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline}
+.rcap .rh{color:var(--h-mut);min-width:190px}
+.rcap b{font-family:var(--f-body);font-weight:700}
+footer{margin-top:40px;font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
+@media (max-width:520px){.sz{display:none}.row,.axis{grid-template-columns:92px 1fr}.row .lbl{font-size:12px}}
+@media (prefers-reduced-motion:no-preference){.bar{transition:width .35s ease,left .35s ease}}
+@media (max-width:520px){.hero{padding:18px 12px 14px}.rctl .mode button{padding:5px 6px;font-size:12.5px}}
+@media (max-width:520px){.rcap div{display:grid;grid-template-columns:1fr 1fr}.rcap .rh{grid-column:1/-1;min-width:0;min-height:2.9em}.rcap .it{min-height:2.9em}}
+
+/* CPU brand names in running text carry their platform colour */
+:root{--tx-riscv:#946c00;--tx-a72:#467600;--tx-ryzen:#6a2fb8;--tx-nv:#07717a}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--tx-riscv:#f2b826;--tx-a72:#95d600;--tx-ryzen:#c49bff;--tx-nv:#35c9c9}}
+:root[data-theme="dark"]{--tx-riscv:#f2b826;--tx-a72:#95d600;--tx-ryzen:#c49bff;--tx-nv:#35c9c9}
+.br{font-weight:600}.br-riscv{color:var(--tx-riscv)}.br-a72{color:var(--tx-a72)}.br-ryzen{color:var(--tx-ryzen)}.br-nv{color:var(--tx-nv)}
+.hero .br-riscv{color:#f2b826}.hero .br-a72{color:#95d600}.hero .br-ryzen{color:#c49bff}.hero .br-nv{color:#35c9c9}
+.info .tip .br-riscv{color:#f2b826}.info .tip .br-a72{color:#95d600}.info .tip .br-ryzen{color:#c49bff}.info .tip .br-nv{color:#35c9c9}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .info .tip .br-riscv{color:#946c00}:root:not([data-theme="light"]) .info .tip .br-a72{color:#467600}:root:not([data-theme="light"]) .info .tip .br-ryzen{color:#6a2fb8}:root:not([data-theme="light"]) .info .tip .br-nv{color:#07717a}}
+:root[data-theme="dark"] .info .tip .br-riscv{color:#946c00}:root[data-theme="dark"] .info .tip .br-a72{color:#467600}:root[data-theme="dark"] .info .tip .br-ryzen{color:#6a2fb8}:root[data-theme="dark"] .info .tip .br-nv{color:#07717a}
+.specs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px;margin-top:12px}
+.spec .spec-h{display:flex;justify-content:space-between;align-items:baseline;gap:6px 14px;flex-wrap:wrap;border-bottom:1px solid color-mix(in srgb,var(--tint) 35%,var(--line));padding-bottom:8px;margin-bottom:8px}
+.spec h3{font-size:18px;margin:0}
+.spec-c{font:600 18px var(--f-mono);text-align:right}.spec-c small{display:block;font:400 11.5px var(--f-mono);color:var(--muted)}
+.spec ul{margin:0;padding-left:18px;font-size:14px}.spec li+li{margin-top:2px}
+dl.defs{display:grid;grid-template-columns:max-content 1fr;gap:0;margin:12px 0;background:var(--surface);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+dl.defs dt,dl.defs dd{margin:0;padding:10px 14px;border-bottom:1px solid var(--line)}
+dl.defs dt{font-weight:600;white-space:nowrap}
+dl.defs dt:last-of-type,dl.defs dd:last-of-type{border-bottom:0}
+@media (max-width:560px){dl.defs{grid-template-columns:1fr}dl.defs dt{border-bottom:0;padding-bottom:0}}
+.stdbox{margin:14px 0 4px;padding:10px 14px;background:var(--surface);border:1px solid var(--line);border-radius:8px;display:grid;grid-template-columns:max-content 1fr;gap:2px 14px;align-items:baseline}
+.stdk{font:500 11px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.stdv{font:500 14px var(--f-mono)}.stdv a{color:var(--bsmc);text-decoration:underline;text-underline-offset:2px}
+.stdu{grid-column:2;font-size:14px;margin-top:4px}.stdu a{color:var(--bsmc)}
+.stdn{grid-column:2;font-size:13px;color:var(--muted)}
+.stat{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 10px;margin:6px 0 8px}.sn{font:700 34px var(--f-head);color:var(--bsmc);line-height:1}.su{font:600 18px var(--f-head)}.sd{font-size:13px;color:var(--muted)}.sd a{color:var(--bsmc)}
+.hB{margin:12px 0 6px}.tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:6px}
+.tile{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border:1px solid var(--line);border-top:3px solid var(--bsmc);border-radius:8px;background:var(--surface);color:var(--fg);text-decoration:none}
+.tile:hover{border-color:var(--bsmc)}.tn{font:600 16px var(--f-head)}.tk{font:500 11px var(--f-mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}.td{font-size:13px;line-height:1.4;margin-top:4px}.ts{font-size:12px;color:var(--bsmc);margin-top:auto;padding-top:6px}
+@media (max-width:760px){.tiles{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.stdbox{grid-template-columns:1fr}.stdn,.stdu{grid-column:1}}
+.lang{display:flex;gap:2px;align-items:center;justify-content:center;margin-top:10px}.lang a{text-decoration:none;font-size:12px;line-height:1;padding:2px;opacity:.35}.lang a:hover,.lang a[aria-current="true"]{opacity:.9}
+</style>
+</head>
+<body>
+
+<header class="top"><div class="wrap">
+  <div class="brand">BSMC összevetés <small>BSMC · RISC-V · ARM A72 · AMD Ryzen · ARM Neoverse · 2026-12-05</small></div>
+  <nav id="nav" aria-label="Oldalak"></nav>
+</div></header>
+
+<main class="wrap" id="main"></main>
+
+<script>
+/* ---------- platform metadata ---------- */
+const P={
+  bsmc:{n:"BSMC",mhz:50,c:"bsmc"},
+  riscv:{n:"RISC-V",mhz:50,c:"riscv"},
+  a72:{n:"ARM A72",mhz:1400,c:"a72"},
+  nv2:{n:"ARM Neoverse V2",mhz:2800,c:"nv2"},
+  nv3:{n:"ARM Neoverse V3",mhz:3300,c:"nv3"},
+  ryzen:{n:"AMD Ryzen (1 mag)",mhz:5500,c:"ryzen"},
+  ryzen16:{n:"AMD Ryzen (16 mag)",mhz:5500,c:"ryzen16"}
+};
+const ORD=["bsmc","riscv","a72","ryzen","ryzen16","nv2","nv3"];
+const byOrd=rows=>rows.slice().sort((a,b)=>ORD.indexOf(a[0])-ORD.indexOf(b[0]));
+// every visit starts in per-clock view with a linear scale
+let S="lin";
+let M="clk";
+let CUR=null; // task shown now; a task may set its own common clock (clk, MHz) and memory (mem)
+const clkOf=()=>CUR&&CUR.clk||GHZ;
+const memOf=()=>CUR&&CUR.mem||"DDR5";
+const ghzTxt=()=>(clkOf()/1000).toLocaleString("hu-HU",{maximumFractionDigits:1})+" GHz";
+const GHZ=2000;const SCL=k=>k==="bsmc"; // common clock for the per-clock views
+const DDR5="Az AMD Ryzen DDR5 memóriájának mért plafonja: véletlen olvasás 684 M cache-sor/s, sorban 54-70 GB/s.";
+let Y=3; // Yonder count: 3 measured, 5 and 10 computed
+const RAND=new Set(["redis","kereses","bfs","remap","embedding"]);
+const YK=()=>Y/3;
+const nf=(v,d)=>{if(v==null)return"–";const a=Math.abs(v);if(d==null)d=a>=10?0:a>=1?1:Math.max(1,1-Math.floor(Math.log10(a)));return v.toLocaleString("hu-HU",{minimumFractionDigits:0,maximumFractionDigits:d})};
+const xr=x=>x>=3?nf(Math.round(x),0):nf(x,1);
+const xf=v=>v>=1?xr(v)+"x":Math.round(1/v)<=1?"1x":"1/"+nf(Math.round(1/v),0);
+const okx=v=>v>=1||xf(v)==="1x"; // a value shown as 1x is never red
+
+/* ---------- task data (all [M] unless noted) ----------
+   rows: [platform, value, label-suffix]; unit is per-second throughput */
+const T=[
+ {id:"masolas",use:'A memória-sávszélesség klasszikus mérése: az <a href="https://www.amd.com/en/developer/zen-software-studio/applications/spack/stream-benchmark.html" target="_blank" rel="noopener">AMD</a>, az <a href="https://www.intel.com/content/www/us/en/developer/articles/technical/optimizing-memory-bandwidth-on-stream-triad.html" target="_blank" rel="noopener">Intel</a> és az <a href="https://nvidia.github.io/grace-cpu-benchmarking-guide/foundations/STREAM/index.html" target="_blank" rel="noopener">NVIDIA</a> is ezt használja a memória-sávszélesség mérésére.',nav:"Másolás",title:"Másolás, kitöltés, STREAM",
+  what:"Nagy memóriaterület sorban másolása (STREAM COPY) és kitöltése (FILL), valamint a STREAM-mérés lépései. Ez a memória sávszélessége, sorban olvasva és írva.",
+  std:'glibc memcpy/memset; <a href="https://www.cs.virginia.edu/stream/" target="_blank" rel="noopener">stream.c (McCalpin)</a>',
+  sets:[
+   {key:"STREAM COPY",ysc:1,cap:70,unit:"GB/s",perClk:"bájt/órajel",rows:[["riscv",0.022,"libc"],["bsmc",21.30,"",100],["a72",9.98,"libc"],["nv2",57.9,"libc, 1 mag"],["nv3",58.3,"libc, 1 mag"],["ryzen",50.6,"AVX2"],["ryzen16",53.7,"AVX2"]]},
+   {key:"FILL",ysc:1,cap:56,unit:"GB/s",perClk:"bájt/órajel",rows:[["riscv",0.029,"profi"],["bsmc",18.84,"",100],["a72",8.96,"libc"],["nv2",68.8,"libc, 1 mag"],["nv3",70.4,"libc, 1 mag"],["ryzen",28.8,"libc"],["ryzen16",56.7,"libc"]]},
+   {key:"STREAM TRIAD",cap:70,unit:"GB/s",perClk:"bájt/órajel",rows:[["riscv",0.0181,"profi"],["bsmc",2.67,"csak mozgatás"],["a72",6.38,"NEON"],["nv2",49.8,"NEON, 1 mag"],["nv3",49.1,"NEON, 1 mag"],["ryzen",47.2,"AVX2"],["ryzen16",51.9,"AVX2"]]}
+  ],
+  note:"A CPU-k erre a mintára külön <b>előolvasó egységet</b> építenek be: a gyártók is látják, hogy <b>az adatelérés a szűk keresztmetszet</b>. Ez az egység azonban <b>egyszerű, előre kiszámítható olvasási mintákra készült</b>; komplex adatelérésnél nem tud segíteni. <b>A BSMC már a legegyszerűbb változatában is 4 dimenziós bejárást kezel</b>, és a komplex adatelérést is lefedi."},
+ {id:"bejaras",use:'Csak a Python-csomagját <a href="https://pepy.tech/projects/opencv-python" target="_blank" rel="noopener">több mint 1,2 milliárdszor töltötték le</a> (PyPI).',nav:"Bejárás",title:"Lépésközös és blokkos olvasás",
+  what:"Mi történik, ha a következő adat nem a szomszédos helyen van? 512 MB-os tábla, hideg gyorsítótár: sorban, lépésközzel (64 B-tól 64 KB-ig) és 64×64-es képblokkokban olvasva.",
+  std:'<a href="https://opencv.org/" target="_blank" rel="noopener">OpenCV</a> transpose / ROI copy, strided copy',
+  sets:[
+   {ysc:1,key:"Lépésköz 4 KB (4 B-os elem)",cap:684,unit:"M elem/s",perClk:"elem/órajel",rows:[["riscv",3.0,"std"],["bsmc",130,"",100],["a72",46,"std"],["nv2",161.5,"naiv, 1 mag"],["nv3",132.6,"naiv, 1 mag"],["ryzen",116.1,"naiv"],["ryzen16",354,"AVX2"]]},
+   {ysc:1,key:"Lépésköz 64 KB+4 (4 B-os elem)",cap:684,unit:"M elem/s",perClk:"elem/órajel",rows:[["riscv",2.8,"std"],["bsmc",25.6,"",100],["a72",11.6,"std"],["nv2",454.7,"NEON, 1 mag"],["nv3",389.5,"NEON, 1 mag"],["ryzen",164,"AVX2"],["ryzen16",498,"naiv"]]},
+   {ysc:1,key:"Képblokk 64×64",cap:13500,unit:"M elem/s",perClk:"elem/órajel",rows:[["riscv",2.7,"naiv"],["bsmc",1015,"",100],["a72",328,"NEON"],["nv2",6019,"NEON, 1 mag"],["nv3",4607,"std, 1 mag"],["ryzen",2970,"AVX2"],["ryzen16",4614,"std"]]},
+   {ysc:1,key:"Sorban olvasás (viszonyítás)",cap:13500,unit:"M elem/s",perClk:"elem/órajel",rows:[["riscv",3.1,"std"],["bsmc",2572,"",100],["a72",1889,"NEON"],["nv2",8353,"NEON, 1 mag"],["nv3",6886,"NEON, 1 mag"],["ryzen",11295,"AVX2"],["ryzen16",11110,"AVX2"]]}
+  ],
+  note:"Lépésközös olvasásnál a CPU-k előolvasója nem követi a mintát, és a sebességük töredékére esik. A BSMC 100 MHz-es változata <b>minden esetben gyorsabb egy 1,4 GHz-es A72-magnál</b>: sorban olvasva <b>1,3x</b>, lépésközzel <b>1,5-2,8x</b>, képblokkoknál <b>2,9x</b>.",
+  custom:()=>{
+    // case, BSMC, RISC-V best, A72 best, AMD Ryzen 1 core best (M elem/s)
+    const C=[["Sorban",2492,3.0,1890,11080,10753],["Lépésköz 64 B",186,3.0,123,801,811],["Lépésköz 256 B",161,3.1,67,237,744],["Lépésköz 4 KB",128,2.9,45,96,309],["Lépésköz 64 KB+4",25.2,2.7,11.5,161,495],["64 B elem, 4 KB lépés",86.4,0.2,31.6,120,333],["64 B elem, 64 KB+4 lépés",17.9,0.2,7.6,54,195],["Képblokk 64×64",1015,2.5,346,2926,4443]];
+    [[8353,6886],[571.5,458.6],[562.0,443.2],[161.5,132.6],[454.7,389.5],[156.3,120.3],[139.6,139.5],[6019,4607]].forEach((v,i)=>C[i].push(...v));
+    const L=c=>`<b>${c[0]}</b>`;
+    const mhz=[100,GHZ,GHZ,GHZ,GHZ,GHZ,GHZ];
+    const CAPC=[13500,684,684,684,684,684,684,13500];
+    const at=(c,j)=>(j===1&&M==="ideal"?c[j]*YK():c[j])*GHZ/mhz[j-1];
+    const rat=(c,j)=>{const cap=CAPC[C.indexOf(c)];if(M==="abs")return c[1]/c[j];if(M==="ideal")return at(c,1)/at(c,j);return Math.min(at(c,1),Math.max(cap,c[1]))/Math.min(at(c,j),Math.max(cap,c[j]))};
+    let h=`${H2("Minden eset: a BSMC a CPU-k ellen",`Zöld: a BSMC jár elöl, piros: a CPU.`)}<div class="grid3 g4">`;
+    h+=[["riscv","RISC-V",2],["a72","ARM A72",3],["ryzen","AMD Ryzen (1 mag)",4],["ryzen16","AMD Ryzen (16 mag)",5],["nv2","ARM Neoverse V2 (1 mag)",6],["nv3","ARM Neoverse V3 (1 mag)",7]].map(([k,n,j])=>`<div class="panel tinted t-${k}"><h3><i class="sw c-${k}"></i> ${n} ellen${hz(k)}</h3>${divBars(C.map(c=>({label:L(c),v:rat(c,j)})),{span:3})}</div>`).join("");
+    h+=`</div>`;
+    return h;
+  },
+  },
+ {id:"embedding",use:'A Meta (Facebook) <a href="https://engineering.fb.com/2018/11/07/ml-applications/fbgemm/" target="_blank" rel="noopener">nagy léptékben, éles szolgáltatásaiban használja</a>.',nav:"Embedding",title:"Embedding (véletlen sorgyűjtés)",
+  what:"Egy 10 millió soros táblából véletlen sorok gyűjtése (128 bájtos sorok). Ez az ajánlórendszerek (DLRM) és a nyelvi modellek beágyazás-keresésének magja.",
+  std:'<a href="https://docs.pytorch.org/FBGEMM/" target="_blank" rel="noopener">FBGEMM</a> EmbeddingSpMDM_ref (<a href="https://pytorch.org/" target="_blank" rel="noopener">PyTorch</a> embedding_bag)',
+  sets:[
+   {key:"GATHER, 128 B-os sor",cap:342,unit:"M sor/s",perClk:"sor/órajel",rows:[["riscv",0.0787,"naiv"],["bsmc",52.0,"",100],["a72",15.1,"NEON"],["nv2",62.2,"NEON, 1 mag"],["nv3",67.4,"NEON, 1 mag"],["ryzen",76.8,"FBGEMM"],["ryzen16",229.4,"AVX2"]]}
+  ],
+  note:["<b>BSMC 100 MHz FPGA:</b> az ARM A72 a BSMC-vel <b>3,5x gyorsabban gyűjt</b>, mint egyedül, a legjobb NEON-kóddal (52,9 vs 15,1 M sor/s), a standard FBGEMM-kódhoz képest pedig <b>6,5x</b> (8,2 M sor/s).","<b>BSMC 2 GHz chiplet, DDR5-plafonnal:</b> a BSMC <b>5x több sort gyűjt egy AMD Ryzen-magnál</b> és <b>23x többet egy A72-magnál</b>."],
+  },
+ {id:"remap",use:'Csak a Python-csomagját <a href="https://pepy.tech/projects/opencv-python" target="_blank" rel="noopener">több mint 1,2 milliárdszor töltötték le</a> (PyPI).',nav:"Remap",title:"Remap (képtorzítás-javítás)",mem:"LPDDR4",
+  clkInfo:"A BSMC 2 GHz-es chipletként, a kártya LPDDR4 memóriájával: a mért teljesítményét arányosan 2 GHz-re visszük, de legfeljebb a kártya memóriájának plafonjáig (3 memória, véletlen olvasás ~450 M sor/s). Az ARM A72 a mért értékén áll.",
+  idealInfo:"A BSMC 2 GHz-es chipletként, memóriakorlát nélkül. Az ARM A72 a mért értékén áll.",
+  what:"Képtorzítás-javítás (remap): minden kimeneti képponthoz négy szomszédot kell beolvasni egy táblázat szerint. Full HD képkockán, véletlen és halszem-táblával.",
+  std:'<a href="https://www.amd.com/en/developer/resources/technical-articles/2026/faster-perception-for-physical-ai.html" target="_blank" rel="noopener">OpenCV</a> remapBilinear',
+  sets:[
+   {key:"Remap, véletlen tábla",cap:225,unit:"M képpont/s",perClk:"képpont/órajel",rows:[["riscv",0.45,"OpenCV"],["bsmc",101,"",100],["a72",17.4,"NEON"]]},
+   {key:"Remap, halszem",cap:3900,unit:"M képpont/s",perClk:"képpont/órajel",rows:[["riscv",0.46,"OpenCV"],["bsmc",63.2,"gyűjtés"],["a72",76.1,"NEON"]]}
+  ],
+  note:["A kamerás feldolgozás <b>beágyazott ARM-on és RISC-V-n</b> fut (autó, robot, drón).","Véletlen táblánál a BSMC 100 MHz-es változata <b>5,8x gyorsabb egy 1,4 GHz-es A72-magnál</b>: az A72 itt negyedére lassul, a <b>BSMC sebessége a hozzáférési mintától független</b>."]},
+ {id:"kereses",use:'A DB-Engines rangsorában <a href="https://db-engines.com/en/ranking/key-value+store" target="_blank" rel="noopener">az 1. kulcs-érték adatbázis</a> (72 rendszer közül, 2026. szeptember).',nav:"Hash, fa",title:"Hash-keresés és fa-keresés",
+  what:"Kulcs keresése egy 512 MB-os hash-táblában és egy B+-fában (2^24 kulcs). Minden keresés véletlen memóriaolvasás, a fa-keresés több egymásra épülő olvasás.",
+  std:'<a href="https://redis.io/" target="_blank" rel="noopener">Redis 7.2.6</a> dictFind (SipHash), <a href="https://redis.io/docs/latest/develop/data-types/sorted-sets/" target="_blank" rel="noopener">Redis ZSET skip-lista</a>',
+  sets:[
+   {key:"Hash-keresés",cap:684,unit:"M keresés/s",perClk:"keresés/órajel",rows:[["riscv",0.735,"naiv"],["bsmc",81.1,"gyűjtés"],["a72",21.6,"NEON"],["nv2",89.0,"naiv, 1 mag"],["nv3",85.9,"naiv, 1 mag"],["ryzen",113.7,"AVX2"],["ryzen16",653.2,"AVX2"]]},
+   {key:"Fa-keresés (B+-fa) [B]",cap:456,unit:"M keresés/s",perClk:"keresés/órajel",rows:[["riscv",0.0709,"naiv"],["bsmc",56.3,"gyűjtés, becslés [B]"],["a72",6.63,"NEON"],["nv2",32.8,"NEON, 1 mag"],["nv3",32.5,"NEON, 1 mag"],["ryzen",46.4,"AVX2"],["ryzen16",440.2,"AVX2"]]}
+  ],
+  note:["<b>Abszolútban is versenyben:</b> hash-keresésben a BSMC 50 MHz-es változata egy <b>5,5 GHz-es AMD Ryzen-mag 70%-át</b> hozza (80 vs 114 M keresés/s), <b>110x kisebb órajelen</b>.","Hash-keresésben a BSMC 50 MHz-es változata <b>3,7x gyorsabb egy 1,4 GHz-es ARM A72-magnál</b> (80 vs 21,5 M keresés/s)."],
+  
+  },
+ {id:"bfs",use:'Az NVIDIA szerint <a href="https://nvidia.github.io/grace-cpu-benchmarking-guide/benchmarks/GAP_BS_BFS/index.html" target="_blank" rel="noopener">a gráffeldolgozás teljesítménymérésének szabványa</a>.',nav:"BFS",title:"Gráfbejárás (BFS)",
+  what:"Szélességi bejárás egy 4-8 millió csúcsú, 33-67 millió élű véletlen gráfon. Minden lépés a szomszédlisták véletlen olvasása.",
+  std:'<a href="https://arxiv.org/abs/1508.03619" target="_blank" rel="noopener">GAP Benchmark Suite</a>, DOBFS (irányváltó BFS)',
+  sets:[
+   {key:"BFS",cap:684,unit:"M él/s",perClk:"él/órajel",rows:[["riscv",1.19,"naiv"],["bsmc",67.4,"gyűjtés"],["a72",29.6,"GAP"],["nv2",295.8,"GAP, 1 mag"],["nv3",353.0,"GAP, 1 mag"],["ryzen",394.4,"GAP"]]}
+  ],
+  note:"A BSMC 50 MHz-es változata <b>2,2x gyorsabb egy 1,4 GHz-es ARM A72-magnál</b> (65,5 vs 29,6 M él/s)."},
+ {id:"redis",use:'A DB-Engines rangsorában <a href="https://db-engines.com/en/ranking/key-value+store" target="_blank" rel="noopener">az 1. kulcs-érték adatbázis</a> (72 rendszer közül, 2026. szeptember).',nav:"Redis GET",title:"Redis GET",
+  what:"A Redis GET parancs memóriaútja hálózat nélkül: vödör, bejegyzés, kulcs, érték. Ez négy egymásra épülő véletlen olvasás kérésenként, a Redis 7.2.6 kulcstéren.",
+  std:'<a href="https://redis.io/" target="_blank" rel="noopener">Redis 7.2.6</a> lookupKeyRead → dictFind → addReplyBulk',
+  sets:[
+   {key:"Redis GET",cap:171,unit:"M GET/s",perClk:"GET/órajel",rows:[["riscv",0.020,"Redis"],["bsmc",3.0,"Redis",100],["a72",1.20,"Redis"],["nv2",3.1,"Redis, 1 mag"],["nv3",3.8,"Redis, 1 mag"],["ryzen",3.98,"Redis"],["ryzen16",51.5,"Redis"]]},
+   {key:"Optimalizált tár",cap:342,unit:"M GET/s",perClk:"GET/órajel",rows:[["riscv",0.027,"naiv"],["bsmc",8.8,"tömör tár"],["a72",3.96,"NEON"],["nv2",17.6,"NEON, 1 mag"],["nv3",20.4,"NEON, 1 mag"],["ryzen",19.8,"AVX2"],["ryzen16",212.7,"AVX2"]]}
+  ],
+  note:["<b>Egy AMD Ryzen-mag nyomában:</b> 3,0 vs 3,95 M GET/s. A BSMC 100 MHz-es változata LPDDR4 memóriával, az AMD Ryzen-mag 5,5 GHz-en, DDR5-tel.","GET-enként négy egymásra épülő olvasás: a <b>BSMC legerősebb terepe</b>."],
+  },
+ {id:"tf",use:'A Google szerint <a href="https://developers.google.com/edge/litert" target="_blank" rel="noopener">több mint 250 ezer alkalmazás és több milliárd felhasználó</a> használja (LiteRT, korábban TensorFlow Lite).',nav:"TF CNN",title:"TF CNN (képfelismerés)",
+  what:"A TensorFlow MNIST-modelljének két int8 konvolúciója, a modell saját súlyaival és 10 képpel. A kimenet bitre egyezik a TensorFlow Lite Micro kimenetével.",
+  std:'<a href="https://developers.google.com/edge/litert/microcontrollers/overview" target="_blank" rel="noopener">TensorFlow Lite Micro</a> ConvPerChannel',
+  sets:[
+   {key:"TFLM-kód",unit:"képkocka/s",perClk:"képkocka/M órajel",scale:1e6,rows:[["riscv",5.5,"TFLM"],["bsmc",24.6,"RISC-V + BSMC"]]},
+   {key:"Legjobb kód",unit:"képkocka/s",perClk:"képkocka/M órajel",scale:1e6,rows:[["riscv",6.4,"naiv"],["bsmc",24.6,"RISC-V + BSMC"]]}
+  ],
+  note:["A teljes képkocka a RISC-V-n a BSMC-vel <b>5,6x</b> gyorsabb.","A BSMC itt az adatot gyűjti, a számítást a tesztkártya CPU-ja végzi. A képkocka/s ezért a <b>teszt-összeköttetés határa</b>, nem a BSMC teljesítményé. Ha a számító egység közvetlenül a BSMC-re kapcsolódik (integráció), a számítás a BSMC sebességével kapja az adatot."]}
+];
+
+/* per-clock and ratio helpers */
+const perClk=(set,r)=>{const p=P[r[0]];if(!p.mhz)return null;const s=set.scale||1;return set.unit==="GB/s"? r[1]*1000/p.mhz : r[1]/p.mhz*(s===1?1:s)/ (s===1?1:1e6)};
+// for M/s units: value(M/s)/MHz = per clock; for frames/s with scale 1e6: fps/(MHz*1e6)*1e6 = fps/MHz per M clocks
+function perClock(set,r){const p=P[r[0]];if(!p.mhz)return null;if(set.unit==="GB/s")return r[1]*1000/p.mhz; if(set.scale)return r[1]/p.mhz; return r[1]/p.mhz;}
+const bsmcOf=set=>{const b=set.rows.find(r=>r[0]==="bsmc");return b?b[1]:null};
+
+/* ---------- chart builders ---------- */
+const SQ=r=>r.sq==null?"":r.sq===true?`<div class="sql"></div><div class="sq"></div>`:`<div class="sql"><b>AWS ${r.sqg}</b><br><span class="hz">${r.sqn} mag</span></div><div class="sq"><div class="sqg" aria-hidden="true">${Array.from({length:100},(_,i)=>`<i${i<r.sq[0]?` class="lo"`:i<r.sq[1]?` class="on"`:""}></i>`).join("")}</div><div class="sqt"><b>${r.sq[0]===r.sq[1]?r.sq[1]:r.sq[0]+"-"+r.sq[1]}%</b>felszabadul</div></div>`;
+function logBars(rows,{unit,fmt}={}){
+  const vals=rows.map(r=>r.v).filter(v=>v>0);
+  const NA=`<span class="val" style="left:0">16 magnak nincs egy órajele</span>`;
+  let lo=Math.floor(Math.log10(Math.min(...vals))), hi=Math.ceil(Math.log10(Math.max(...vals)));
+  if(hi===lo)hi++;
+  const vmax=Math.max(...vals);
+  const pos=S==="lin"?v=>v/vmax*100:v=>(Math.log10(v)-lo)/(hi-lo)*100;
+  let ticks="";
+  if(S==="lin"){for(let q=0;q<=4;q++)ticks+=`<i class="tick" style="left:${q*25}%"></i>`}
+  else{for(let e=lo;e<=hi;e++)ticks+=`<i class="tick" style="left:${pos(10**e)}%"></i>`}
+  let h=`<div class="chart bands">`;
+  for(const r of rows){
+    if(r.v==null){h+=`<div class="row tinted t-${r.c}"><div class="lbl">${r.label}</div><div class="track">${ticks}${NA}</div></div>`;continue}
+    const w=Math.max(pos(r.v),0.8), txt=(fmt||nf)(r.v)+(unit?" "+unit:"");
+    const inside=w>50;
+    h+=`<div class="row tinted t-${r.c}"><div class="lbl">${r.label}</div><div class="track">${ticks}<div class="bar c-${r.c}" style="width:${w}%"></div><span class="val" style="${inside?`right:${100-w}%;color:#fff`:`left:${w}%`}">${txt}</span></div>${SQ(r)}</div>`;
+  }
+  let sc="";
+  if(S==="lin"){sc=`<span style="left:0%">0</span><span style="left:50%;transform:translateX(-50%)">${nf(vmax/2)}</span><span style="left:100%">${nf(vmax)}</span>`}
+  else{for(let e=lo;e<=hi;e++)sc+=`<span style="left:${pos(10**e)}%">${nf(10**e,Math.max(0,-e))}</span>`}
+  h+=`<div class="axis"><div></div><div class="scale">${sc}</div></div></div>`;
+  return h;
+}
+/* diverging log bars around 1x: >1 BSMC ahead (right, good), <1 behind (left, bad) */
+function divBars(rows,{span=3}={}){
+  const rr=rows.filter(r=>r.v!=null&&r.v>0).map(r=>Math.max(r.v,1/r.v)),R=Math.max(2,...rr);
+  const pos=S==="lin"?v=>50+(v>=1?1:-1)*(Math.max(v,1/v)-1)/(R-1)*50:v=>50+Math.max(-1,Math.min(1,Math.log10(v)/span))*50;
+  let ticks="";
+  if(S==="lin"){for(let q=0;q<=4;q++)ticks+=`<i class="tick" style="left:${q*25}%"></i>`}
+  else{for(let e=-span;e<=span;e++)ticks+=`<i class="tick" style="left:${50+e/span*50}%"></i>`}
+  let h=`<div class="chart${rows.some(r=>r.c)?" bands":""}">`;
+  for(const r of rows){
+    if(r.ref){h+=`<div class="row${r.c?" tinted t-"+r.c:""}"><div class="lbl">${r.label}</div><div class="track">${ticks}<i class="mid"></i><span class="val" style="left:50%">viszonyítás</span></div></div>`;continue}
+    if(r.v==null){h+=`<div class="row${r.c?" tinted t-"+r.c:""}"><div class="lbl">${r.label}</div><div class="track">${ticks}<span class="val" style="left:50%">–</span></div></div>`;continue}
+    const p=pos(r.v), good=r.v>=1, l=good?50:p, w=Math.max(Math.abs(p-50),0.6);
+    const lab=good?(p>78?`<span class="val" style="right:${100-p}%;color:#fff">${xf(r.v)}</span>`:`<span class="val" style="left:${p}%">${xf(r.v)}</span>`):(p<22?`<span class="val" style="left:${p}%;color:#fff">${xf(r.v)}</span>`:`<span class="val" style="right:${100-p}%">${xf(r.v)}</span>`);
+    h+=`<div class="row${r.c?" tinted t-"+r.c:""}"><div class="lbl">${r.label}</div><div class="track">${ticks}<i class="mid"></i><div class="bar ${okx(r.v)?"c-good":"c-bad"}" style="left:${l}%;width:${w}%"></div>${lab}</div>${SQ(r)}</div>`;
+  }
+  let sc="";
+  if(S==="lin"){sc=`<span style="left:0%">1/${nf(Math.round(R),0)}</span><span style="left:50%;transform:translateX(-50%)">1x</span><span style="left:100%">${nf(Math.round(R),0)}x</span>`}
+  else for(const e of [-2,0,2]){if(Math.abs(e)>span)continue;const v=10**e;sc+=`<span style="left:${50+e/span*50}%;transform:translateX(-50%)">${e===0?"1x":e>0?nf(v)+"x":"1/"+nf(1/v)}</span>`}
+  h+=`<div class="axis"><div></div><div class="scale">${sc}</div></div></div>`;
+  return h;
+}
+const legend=keys=>`<div class="legend">${keys.map(k=>`<span><i class="sw c-${P[k].c}"></i>${P[k].n}</span>`).join("")}</div>`;
+const HZ={bsmc:"50 MHz",riscv:"50 MHz",a72:"1,4 GHz",nv2:"2,8 GHz",nv3:"3,3 GHz",ryzen:"5,5 GHz",ryzen16:"5,5 GHz"};
+const hz=k=>{const t=M!=="abs"&&SCL(k)?ghzTxt():HZ[k];return t?` <span class="hz">${t}</span>`:""};
+const lbl=(r)=>{const sub=r[2];return `<b>${P[r[0]].n}</b>${(r[3]&&M==="abs"?` <span class="hz">${r[3]} MHz</span>`:hz(r[0])).replace(" <span","<br><span")}${sub?`<br><span class="muted">${sub}</span>`:""}`};
+
+/* ---------- overview summary matrix ---------- */
+const SUM0=[
+ // task, nav id, vs RISC-V, abs vs A72, abs vs AMD Ryzen1, abs vs AMD Ryzen16, clk vs A72, clk vs AMD Ryzen1, BSMC value, DDR5 cap (same unit)
+ ["Redis GET","redis",158,2.5,0.76,0.061,35,42,3.0,171],
+ ["Hash-keresés","kereses",110,3.7,0.70,0.13,104,78,80.1,684],
+ ["Fa-keresés [B]","kereses",796,8.5,1.30,0.129,238,143,56.3,456],
+ ["BFS","bfs",56,2.2,0.17,null,62,19,65.5,684],
+ ["Remap, véletlen","remap",230,5.8,null,null,81.3,null,101,225],
+ ["Remap, halszem","remap",137,0.83,null,null,23,null,63.1,6000],
+ ["Embedding","embedding",710,3.5,0.73,0.24,49,40.4,52.9,342],
+ ["STREAM COPY","masolas",983,2.07,0.42,0.39,29,23.3,20.65,70,"y"],
+ ["FILL","masolas",754,2.10,0.66,0.34,29.5,36.6,18.85,56,"y"],
+ ["STREAM TRIAD","masolas",163,0.42,0.055,0.0515,12,6.1,2.66,70],
+ ["Lépésköz 4 KB","bejaras",44,2.84,1.34,0.414,39.8,74.6,128,684,"y"],
+ ["Képblokk 64×64","bejaras",406,2.93,0.347,0.228,41.1,19.3,1015,13500,"y"],
+ ["TF CNN","tf",5.6,null,null,null,null,null,null,null]
+];
+[[3.1,3.8],[89.0,86.0],[27.4,30.6],[295.3,351.9],null,null,[62.0,67.4],[57.9,58.3],[68.8,70.4],[49.8,49.1],[161.5,132.6],[6019,4607],null].forEach((v,i)=>{const x=SUM0[i];if(x[10]===undefined)x[10]=null;x[11]=v?v[0]:null;x[12]=v?v[1]:null});
+// BSMC vs a Neoverse core in the current view (same rules as the task pages)
+function nvCol(x,i,mhz){const v=x[i];if(v==null||x[8]==null)return null;
+  const bm=(x[3]!=null&&x[6]!=null&&1400*x[3]/x[6]>70)?100:50;
+  if(M==="abs")return x[8]/v;
+  if(M==="ideal")return (x[8]*GHZ/bm)/v;
+  const cap=x[9];return Math.min(x[8]*GHZ/bm,Math.max(cap,x[8]))/v;}
+const sumCols6=x=>{const c=sumCols(x);return [c[0],c[1],c[2],c[3],nvCol(x,11,2800),nvCol(x,12,3300)]};
+const SUMY=()=>SUMB.map(x=>(RAND.has(x[1])||(x[10]==="y"&&M==="ideal"))&&Y!==3?x.map((v,i)=>i>=2&&i<=8&&v!=null?v*YK():v):x);
+// columns [vs RISC-V, vs A72, vs AMD Ryzen 1, vs AMD Ryzen 16] in the current view
+function sumCols(x){
+  if(M==="abs")return [x[2],x[3],x[4],x[5]];
+  const bm=(x[3]!=null&&x[6]!=null&&1400*x[3]/x[6]>70)?100:50,g=GHZ/bm,mu=(v,k)=>v==null?null:v*k;
+  if(M==="ideal")return [mu(x[2],g),mu(x[3],g),mu(x[4],g),mu(x[5],g)];
+  if(x[8]==null)return [mu(x[2],g),null,null,null];
+  const f=Math.min(GHZ/50,x[9]/x[8]);
+  const fb=Math.min(g,Math.max(x[9],x[8])/x[8]);
+  return [mu(x[2],fb),mu(x[3],fb),mu(x[4],fb),mu(x[5],fb)];
+}
+const SUMB=SUM0.map(x=>{const y=x.slice();if(y[7]!=null)y[7]=y[7]*5500/5569;return y});
+/* ---------- pages ---------- */
+function overview(){
+  let h=`<section class="hero"><div class="eyebrow">BSMC · 50-100 MHz · mért</div>
+  <h1>100 MHz-en <em>egy <span style="white-space:nowrap">5,5&nbsp;GHz&#8209;es</span> AMD Ryzen‑mag</em> tempójában</h1>
+  <p>Minden pont egy teljesített adatkérés: minél sűrűbb a sor, annál több adatot kap meg a platform másodpercenként. Alapból a BSMC-t 2 GHz-es chipletként mutatjuk, a CPU-kat a saját órajelükön; a mért sebesség a „BSMC 100 MHz FPGA” gombbal látszik.</p>
+  <div class="race"><canvas id="race" width="900" height="260" aria-label="Kérések áramlása platformonként"></canvas></div>
+  <div class="rctl" role="group" aria-label="Verseny beállítás">
+   ${Object.keys(RACE).map((k,i)=>`<button type="button" data-rt="${k}" aria-pressed="${i===0}">${RACE[k].n}</button>`).join("")}
+   <span class="sep"></span>${SW()}<span class="sep"></span>${YC()}
+  </div>
+  <div class="rcap" id="rcap"></div><div class="modeline dark mls">${(ML++,MLALL())}</div></section>
+  <p class="lede" style="margin-top:22px">A jellegzetes memóriaigényes feladatokat mértük RISC-V, ARM A72, AMD Ryzen, valamint ARM Neoverse V2 és V3 CPU-n, mindenhol ugyanazzal a kóddal. A BSMC a teszthez FPGA-n fut 50 vagy 100 MHz-en (a sávon jelölve); chipben (ASIC) ennél jóval magasabb órajelen jár. A mérés mindössze <b>3 db 64 KB-os Yonder SmartCache™</b>-sel készült (összesen 192 KB; az AMD Ryzen L3 cache-e 64 MB, ~340x több). Minden szám a gépen mért, kivéve ahol <span class="tag">[B]</span> becslést jelöl.</p>
+  <div class="kpis">
+   <div class="kpi"><div class="n">56-983x</div><div class="t">gyorsabb adatmozgatás, mint ha ugyanazon a kártyán a RISC-V CPU végezné</div></div>
+   <div class="kpi"><div class="n">2-6x</div><div class="t">a BSMC gyorsabb egy 1,4 GHz-es ARM A72-magnál véletlen elérésnél (Redis, hash, BFS, remap, embedding)</div></div>
+   <div class="kpi"><div class="n">3 vs 4</div><div class="t">M GET/s: a BSMC <b>100 MHz-es változata</b> egy 5,5 GHz-es AMD Ryzen-mag nyomában a Redis GET-ben</div></div>
+   <div class="kpi"><div class="n">6-78x</div><div class="t">több munka azonos órajelen, mint egy AMD Ryzen-magon (sávkorlát nélkül); a legtöbb a lánckövető feladatokban</div></div>
+  </div>
+  ${H2("A BSMC a CPU-k ellen",`BSMC osztva a platformmal. Zöld: a BSMC jár elöl, piros: a CPU. Órajelek: BSMC 50 vagy 100 MHz (a sávon jelölve), RISC-V 50 MHz, ARM A72 1,4 GHz, AMD Ryzen (1 és 16 mag) 5,5 GHz, ARM Neoverse V2 2,8 GHz és V3 3,3 GHz. A szorzó azt mutatja, hány darab ilyen CPU-t vált ki egy BSMC a kiválasztott nézetben; a 16 magos AMD Ryzen az egész chip.`)}
+  <div class="grid3 g4">${[["riscv","RISC-V",0],["a72","ARM A72",1],["ryzen","AMD Ryzen (1 mag)",2],["ryzen16","AMD Ryzen (16 mag)",3],["nv2","ARM Neoverse V2 (1 mag)",4],["nv3","ARM Neoverse V3 (1 mag)",5]].map(([k,n,ci])=>`<div class="panel tinted t-${k}"><h3><i class="sw c-${k}"></i> ${n} ellen${hz(k)}</h3>${divBars(SUMY().map(x=>({label:`<a href="#${x[1]}"><b>${x[0]}</b></a>`,v:sumCols6(x)[ci]})),{span:3,compact:true})}</div>`).join("")}</div>
+  ${H2("Minden szorzó egy táblában",`BSMC osztva a platformmal. Zöld: a BSMC gyorsabb, piros: lassabb. Feladatnévre kattintva a részletek.`)}
+  <div class="tablewrap"><table><thead><tr><th>Feladat</th><th>RISC-V${hz("riscv")}</th><th>ARM A72${hz("a72")}</th><th>AMD Ryzen (1 mag)${hz("ryzen")}</th><th>AMD Ryzen (16 mag)${hz("ryzen16")}</th><th>ARM Neoverse V2 (1 mag)${hz("nv2")}</th><th>ARM Neoverse V3 (1 mag)${hz("nv3")}</th></tr></thead><tbody>
+  ${SUMY().map(x=>{const cols=sumCols6(x);return `<tr><td><a href="#${x[1]}">${x[0]}</a></td>${cols.map((v,j)=>v==null?(x[1]==="remap"&&j>=2?`<td class="h muted" style="font-size:12px;font-family:var(--f-body)">mobil eszközön fut</td>`:`<td class="h muted">–</td>`):cell(v)).join("")}</tr>`}).join("")}
+  </tbody></table></div>
+  <h2>Mit jelent</h2>
+  <ul class="cons">
+   <li>Ahol a munka egymásra épülő véletlen memóriaolvasás (Redis, hash, gráf), a BSMC <b>abszolútban is 2,2-3,7x gyorsabb egy A72-magnál</b>. Már 100 MHz-en, LPDDR4 memóriával is <b>felveszi a versenyt egy 5,5 GHz-es, DDR5-ös AMD Ryzen-maggal</b>: Redis GET-ben 3 vs 4 M GET/s, hash-keresésben a <b>70%-át</b> hozza.</li>
+   <li>Órajelenként a BSMC <b>6-78x</b> több munkát végez, mint az AMD Ryzen egy magja. Ugyanazon az órajelen (ASIC) ez a különbség abszolút előnnyé válik.</li>
+   <li>Lépésközös és képblokkos olvasásnál a BSMC 100 MHz-es változata abszolútban <b>minden esetben gyorsabb az A72-nél (1,3-2,9x)</b>, 4 KB-os lépésköznél <b>egy 5,5 GHz-es AMD Ryzen-magnál is</b> (128 vs 96 M elem/s).</li>
+  </ul>`;
+  return h;
+}
+const cell=v=>{const t=Math.min(1,Math.abs(Math.log10(v))/2.5),k=okx(v)?"good":"bad",p=Math.round(12+60*t);return `<td class="h" style="background:color-mix(in srgb,var(--${k}) ${p}%,var(--surface));color:${p>45?"#fff":`var(--${k}-fg)`}">${xf(v)}</td>`};
+const MODEINFO={abs:"A mért sebesség másodpercenként. Minden platform a saját órajelén fut: BSMC 50 vagy 100 MHz (a sávon jelölve), RISC-V 50 MHz, ARM A72 1,4 GHz, AMD Ryzen (1 és 16 mag) 5,5 GHz, ARM Neoverse V2 2,8 GHz és V3 3,3 GHz.",clk:"A BSMC 2 GHz-es chipletként, az AMD Ryzen DDR5 memóriájával: a kártyán mért teljesítményét arányosan 2 GHz-re visszük, de legfeljebb a memória mért plafonjáig. Minden CPU a saját órajelén mért értékén áll, átszámítás nélkül. "+DDR5+" A 16 magos AMD Ryzen az egész chip.",ideal:"A BSMC 2 GHz-es chipletként, a HBM memóriával integrálva, memóriakorlát nélkül: a mért, LPDDR4-en kapott értékéből arányosan számolva. Minden CPU a saját órajelén mért értékén áll."};
+const SW=()=>`<span class="mode" role="group" aria-label="Nézet">${[["clk","BSMC 2 GHz chiplet"],["abs","BSMC 100 MHz FPGA"],["ideal","BSMC HBM-ben"]].map(([k,n])=>`<button type="button" data-mode="${k}" aria-pressed="${M===k}">${n}${INFO(k==="clk"&&CUR&&CUR.clkInfo?CUR.clkInfo:k==="ideal"&&CUR&&CUR.idealInfo?CUR.idealInfo:MODEINFO[k])}</button>`).join("")}</span>`;
+const SC=()=>`<span class="mode scale" role="group" aria-label="Skála"><button type="button" data-scale="lin" aria-pressed="${S==="lin"}">Lineáris</button><button type="button" data-scale="log" aria-pressed="${S==="log"}">Logaritmikus</button></span>`;
+const INFO=t=>`<span class="info" tabindex="0" role="button" aria-label="Magyarázat"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="currentColor" opacity=".16"/><circle cx="8" cy="4.6" r="1.15" fill="currentColor"/><rect x="7" y="6.9" width="2" height="5.4" rx="1" fill="currentColor"/></svg><span class="tip" role="tooltip">${t}</span></span>`;
+const YINFO="3 Yonder SmartCache™: mért érték. 5 és 10: számolt érték [Sz]. Véletlen elérésnél a sebesség a mérés szerint egyenesen nő a Yonderek számával (1 Yonder 40, 3 Yonder 120 M olvasás/s). 50 MHz-en 10 Yonder ~400 M olvasás/s, ez a kártya három memóriájának plafonja (~450 M/s) alatt marad. A számolt érték a véletlen elérésű feladatokra vonatkozik (Redis, hash, fa, BFS, remap, embedding); a sorban olvasó feladatok és a TF CNN nem változnak.";
+const YC=()=>`<span class="mode ycnt" role="group" aria-label="Yonderek száma">${[3,5,10].map(n=>`<button type="button" data-y="${n}" aria-pressed="${Y===n}">${n} Yonder${n===3?INFO(YINFO):""}</button>`).join("")}</span>`;
+let ML=0;
+const MODELINE=()=>M==="clk"?`<b>BSMC 2 GHz chiplet:</b> így teljesítene a BSMC ${ghzTxt()}-es chipletként, a memória korlátjáig. A kártyán mért eredményéből számoltuk, arányosan. A CPU-k a saját órajelükön mért értékükön állnak.`:M==="abs"?`<b>BSMC 100 MHz FPGA:</b> a gépen mért sebesség. A BSMC a tesztkártyán 50 vagy 100 MHz-en fut, a CPU-k a saját órajelükön.`:`<b>BSMC HBM-ben:</b> a BSMC ${ghzTxt()}-es chipletként, a HBM memóriával integrálva, memóriakorlát nélkül. A CPU-k a saját órajelükön mért értékükön állnak.`;
+const MLALL=()=>{const m0=M;const o=["clk","abs","ideal"].map(k=>{M=k;return `<span class="${k===m0?"on":""}"${k===m0?"":` aria-hidden="true"`}>${MODELINE()}</span>`}).join("");M=m0;return o};
+const H2=(t,tip)=>`<div class="h2row"><h2>${t}${tip?" "+INFO(tip):""}</h2></div><div class="ctlstack">${SW()}${YC()}</div>${ML++===0?`<div class="modeline mls">${MLALL()}</div>`:""}`;
+const modeTxt=()=>M==="abs"?"Abszolút: a mért másodpercenkénti sebesség.":"Órajelenként: a sebesség osztva az órajellel (BSMC 50 vagy 100 MHz, RISC-V 50 MHz, A72 1,4 GHz, Neoverse V2 2,8 GHz, V3 3,3 GHz, AMD Ryzen 5,5 GHz)."
+const MODEN={get abs(){return "a mért sebességgel, mindenki a saját órajelén"},get clk(){return CUR&&CUR.clk?`az ARM A72 órajelén (${ghzTxt()}), ${memOf()}-plafonnal`:`órajelenként, ${ghzTxt()}-en, ${memOf()}-plafonnal`},get ideal(){return `${ghzTxt()}-en, sávkorlát nélkül`}};
+function consList(t){
+  const li=t.sets.map(s0=>{const {rows,val,b}=mk(t,s0);if(!b)return "";const bv=val(b);
+    const it=rows.filter(r=>r[0]!=="bsmc").map(r=>{const v=val(r);if(v==null)return "";const x=bv/v;return `<span class="ci"><b>${P[r[0]].n}</b> <span class="${okx(x)?"gd":"bd"}">${xf(x)}</span></span>`}).join("");
+    return `<li><span class="ck">${s0.key}</span><span class="cl">${it}</span></li>`}).join("");
+  return `<ul class="cons auto">${t.note?[].concat(t.note).map(n=>`<li class="neg">${n}</li>`).join(""):""}</ul>`;
+}
+function mk(t,s0){
+    const rows=byOrd(s0.rows).map(r=>r[0]==="bsmc"&&(RAND.has(t.id)||(s0.ysc&&M==="ideal"))&&Y!==3?[r[0],r[1]*YK(),(r[2]?r[2]+", ":"")+Y+" Yonder [Sz]",r[3]]:r);
+    const r1=rows.find(r=>r[0]==="ryzen");
+    const v55=r=>SCL(r[0])?r[1]*clkOf()/(r[3]||P[r[0]].mhz):r[1];
+    const capd=r=>M==="clk"&&s0.cap&&v55(r)>Math.max(s0.cap,r[1]);
+    const val=r=>M==="abs"?r[1]:M==="ideal"?v55(r):(capd(r)?Math.max(s0.cap,r[1]):v55(r));
+    const lb=r=>lbl(r)+(capd(r)?` <span class="capb">${memOf()}-plafon</span>`:"");
+    const b=rows.find(r=>r[0]==="bsmc");
+    return {rows,val,lb,b};
+}
+const APPS={"masolas": [["Netflix", "videó-streaming", "Szerverei egyenként 400 Gb/s videót küldenek ki; a memória sebessége szab határt.", "https://papers.freebsd.org/2021/eurobsdcon/gallatin-netflix-freebsd-400gbps/", "Netflix"], ["ChatGPT-szerű AI", "szövegírás", "Minden kiírt szóhoz a teljes modellt végigolvassa a memóriából.", "https://developer.nvidia.com/blog/mastering-llm-techniques-inference-optimization/", "NVIDIA"], ["Videojátékok", "betöltés", "A pályák és textúrák gyors áttöltése, ami a CPU-t is terheli.", "https://www.pcgamer.com/in-addition-to-fast-load-times-microsofts-directstorage-can-free-up-your-cpu-while-gaming/", "PC Gamer"], ["Időjárás", "előrejelzés", "A szuperszámítógép a légkör hatalmas adatrácsait mozgatja.", "https://www.ecmwf.int/node/29141", "ECMWF"], ["Szuperszámítógépek", "memóriamérés", "A memória sebességét világszerte a STREAM-mel mérik.", "https://www.cs.virginia.edu/stream/", "STREAM"]], "bejaras": [["Fotók", "JPEG", "Minden fénykép 8x8-as képblokkokban tömörül.", "https://www.freecodecamp.org/news/how-jpg-works-a4dbd2316f35/", "freeCodeCamp"], ["YouTube, Netflix", "videó", "A képkockák blokkokban kódolódnak (AV1).", "https://aomedia.org/docs/AV1_ToolDescription_v11-clean.pdf", "AOMedia"], ["CT és MRI", "orvosi kép", "Az orvos a 3D felvételt oldalról és felülről is szeleteli.", "https://pubs.rsna.org/doi/10.1148/rg.255055044", "RSNA"], ["Térképek", "műholdkép", "A térkép- és műholdképek csempékből állnak össze.", "https://developers.google.com/maps/documentation/javascript/coordinates", "Google Maps"], ["Telefon", "képfelismerés", "A kép ablakait sorra kiolvassa a felismeréshez.", "https://artificial-intelligence.sites.arm.com/computelibrary/v52.4.0/conv2d_heuristic.xhtml", "Arm"]], "embedding": [["YouTube", "ajánló", "A „Neked ajánlott” videók a megnézett videóid alapján jönnek.", "https://research.google/pubs/deep-neural-networks-for-youtube-recommendations/", "Google Research"], ["TikTok", "„Neked” oldal", "Valós időben tanul abból, mit nézel.", "https://ar5iv.labs.arxiv.org/html/2209.07663", "ByteDance"], ["Instagram, Facebook", "Reels, hírfolyam", "Az ajánlások ugyanígy, óriási táblákból gyűjtenek.", "https://arxiv.org/pdf/1906.00091", "Meta"], ["Netflix", "filmajánló", "A kezdőképernyő sorai és a filmajánlók.", "https://help.netflix.com/en/node/100639", "Netflix"], ["Spotify", "zeneajánló", "A heti „Discover Weekly” lejátszási lista.", "https://newsroom.spotify.com/?p=13145", "Spotify"]], "remap": [["Autók", "360°-os kamera", "A négy halszemkamera képét kiegyenesíti és felülnézetté illeszti.", "https://ti.com/lit/pdf/spry270", "Texas Instruments"], ["Telefonok", "nagylátószög", "A kép szélén lévő arcok torzítását javítja.", "https://research.google/pubs/distortion-free-wide-angle-portrait-on-camera-phone/", "Google Research"], ["VR-szemüveg", "Meta Quest", "Minden képkockát a lencséhez torzít, hogy élesnek lássuk.", "https://developers.meta.com/horizon/documentation/unity/os-compositor/", "Meta"], ["Biztonsági kamerák", "halszem", "A mennyezeti kamera körképéből normál nézetet készít.", "https://www.axis.com/en-au/for-developers/axis-dewarping-sdk", "Axis"], ["Drónok", "légifotó", "A légifotók torzításának javítása.", "https://www.github.com/dronemapper-io/dji-dewarp", "DJI dewarp"]], "kereses": [["Amazon", "webshop", "A Prime Day csúcsán minden termékoldal, kosár és rendelés egy gyors keresés.", "https://aws.amazon.com/blogs/aws/all-the-numbers-amazon-prime-day-2026-powered-by-aws/", "AWS"], ["Uber", "autókeresés", "A hozzád legközelebbi autók megtalálása térképcellák szerint.", "https://www.uber.com/gb/en/blog/h3/", "Uber"], ["Minden weboldal", "megnyitás", "A böngésző a weboldal nevéhez a szerver címét keresi ki.", "https://developers.cloudflare.com/1.1.1.1/", "Cloudflare"], ["Jelszavak", "biztonság", "A kiszivárgott jelszavakat több száz milliós listában keresik.", "https://haveibeenpwned.com/Passwords", "Have I Been Pwned"], ["Online játékok", "ranglista", "A helyezésed valós időben, rendezett listából jön.", "https://redis.io/solutions/use-cases/leaderboards/", "Redis"]], "bfs": [["Facebook", "hírfolyam", "Az ismerőseidtől jut el a posztjaikig, és ezekből rakja össze a hírfolyamot.", "https://engineering.fb.com/2013/06/25/core-infra/tao-the-power-of-the-graph/", "Meta"], ["LinkedIn", "kapcsolati fok", "A „2. szintű kapcsolat” jelölés a kapcsolatok bejárásából jön.", "https://engineering.linkedin.com/blog/2023/how-liquid-connects-everything-so-our-members-can-do-anything", "LinkedIn"], ["Bankok", "csalásszűrés", "A közös telefonszámon és címen át összekötött gyanús számlák felderítése.", "https://neo4j.com/blog/fraud-detection/fighting-financial-fraud-with-graph-technology/", "Neo4j"], ["Navigáció", "útvonaltervezés", "Az utak hálózatán keresi a legjobb utat.", "https://research.google/blog/efficient-partitioning-of-road-networks/", "Google Research"], ["Google-keresés", "új oldalak", "A weboldalak linkjein végighaladva találja meg az új oldalakat.", "https://developers.google.com/search/docs/fundamentals/how-search-works", "Google"]], "redis": [["X (Twitter)", "idővonal", "Az idővonalad innen jön, másodpercenként 39 millió kéréssel.", "https://highscalability.com/how-twitter-uses-redis-to-scale-105tb-ram-39mm-qps-10000-ins/", "High Scalability"], ["Instagram", "fotók", "A fotókat így köti a feltöltőjükhöz, több száz millió bejegyzéssel.", "https://instagram-engineering.com/storing-hundreds-of-millions-of-simple-key-value-pairs-in-redis-1091ae80f74c", "Instagram"], ["Uber", "utazások", "Az utazások adatait másodpercenként 40 millió olvasással szolgálja ki.", "https://www.uber.com/gb/en/blog/how-uber-serves-over-40-million-reads-per-second-using-an-integrated-cache/", "Uber"], ["Pinterest", "követések", "Ki kit és mit követ: milliárdnyi kapcsolat.", "https://blogs.vmware.com/tanzu/using-redis-at-pinterest-for-billions-of-relationships/", "Pinterest"], ["Webáruházak", "kosár", "A kosár és a bejelentkezés minden kattintásnál innen jön.", "https://redis.io/solutions/use-cases/session-store/", "Redis"]], "tf": [["Google Nest", "kamera", "Megkülönbözteti az embert a háziállattól.", "https://blog.google/products/google-nest/ask-techspert-how-do-nest-cams-know-people-pets/", "Google"], ["Google Meet", "videohívás", "A háttér elmosása, a böngészőben.", "https://research.google/blog/background-features-in-google-meet-powered-by-web-ml/", "Google Research"], ["Google Fordító", "kamera", "A feliratot élőben fordítja a telefon képén.", "https://blog.google/products/translate/google-translates-instant-camera-translation-gets-upgrade/", "Google"], ["Pixel telefonok", "fotók", "A fotók feldolgozása és felismerése a telefonon fut.", "https://developers.googleblog.com/en/litert-the-universal-framework-for-on-device-ai/", "Google"], ["Okoseszközök", "elemes kamera", "Apró kamera, amely jelez, ha ember lép a képbe.", "https://blog.tensorflow.org/2019/10/visual-wake-words-with-tensorflow-lite_30.html", "TensorFlow"]]};
+const STAT={"masolas": ["4-5%", "gépidő", "a Google adatközpontjaiban; akár 66% a Redisben, webszerverekben, videókódolásban", "https://ipads.se.sjtu.edu.cn/_media/pub/sosp25-copier-preprint.pdf", "SOSP 2025"], "kereses": ["192 millió", "keresés/s", "az Amazon adatbázisában, egyes napokon", "https://aws.amazon.com/blogs/aws/all-the-numbers-amazon-prime-day-2026-powered-by-aws/", "AWS"], "redis": ["35 milliárd", "kérés/s", "az Amazon Redis-gyorsítótárában, egyes napokon", "https://aws.amazon.com/blogs/aws/all-the-numbers-amazon-prime-day-2026-powered-by-aws/", "AWS"], "embedding": ["1 milliárd", "hirdetés/s", "a Meta hirdetésválasztójában", "https://engineering.fb.com/2026/10/28/ml-applications/meta-andromeda-next-gen-ads-retrieval-gpu-co-design/", "Meta"], "bfs": ["1 milliárd", "olvasás/s", "a Facebook gráfjában (legutóbb közölt adat, 2013)", "https://engineering.fb.com/2013/06/25/core-infra/tao-the-power-of-the-graph/", "Meta"], "remap": ["63 ezer", "fénykép/s", "világszerte, 94%-uk telefonnal", "https://petapixel.com/2025/06/18/the-number-of-photos-taken-in-2025-is-expected-to-exceed-two-trillion", "PetaPixel"], "bejaras": ["8 óra", "videó/s", "feltöltés a YouTube-ra", "https://digiday.com/marketing/as-youtube-turns-20-here-are-the-numbers-you-need-to-know", "Digiday"], "tf": ["több milliárd", "felhasználó", "250 ezer alkalmazásban (LiteRT)", "https://developers.google.com/edge/litert", "Google"]};
+function appsBox(id){const a=APPS[id];if(!a)return"";const st=STAT[id];return `<div class="hB"><div class="stdk">Hol használják</div>${st?`<div class="stat"><span class="sn">${st[0]}</span><span class="su">${st[1]}</span><span class="sd">${st[2]} · <a href="${st[3]}" target="_blank" rel="noopener">${st[4]} ↗</a></span></div>`:""}<div class="tiles">${a.map(([n,k,d,u,src])=>`<a class="tile" href="${u}" target="_blank" rel="noopener"><span class="tn">${n}</span><span class="tk">${k}</span><span class="td">${d}</span><span class="ts">${src} ↗</span></a>`).join("")}</div></div>`}
+const FREE={redis:{0:{nv2:[[21.9,22.4],[93.2,95.3],[100,100]],nv3:[[9.0,17.8],[32.8,65.0],[65.6,100]]}},embedding:{0:{nv2:[[2.8,6.6],[12.0,27.9],[23.9,55.7]],nv3:[[1.3,10.9],[4.7,39.7],[9.5,79.3]]}},kereses:{1:{nv2:[[3.3,4.4],[14.1,18.6],[28.2,37.3]],nv3:[[1.5,3.7],[5.4,13.4],[10.8,26.7]]}}};const FREEN={nv2:96,nv3:192};const FREEG={nv2:"Graviton4",nv3:"Graviton5"};
+function freePct(t,s0,k){const f=(FREE[t.id]||{})[t.sets.indexOf(s0)];if(!f||!f[k])return null;return f[k][M==="abs"?0:M==="clk"?1:2].map(v=>Math.floor(Math.min(100,v*YK())))}
+function taskPage(t){
+  CUR=t;
+  let h=`<div class="eyebrow">Feladat</div><h1>${t.title}</h1><p class="lede">${t.what}</p>
+  <div class="stdbox"><div class="stdk">Standard kód</div><div class="stdv">${t.std}</div>${t.use?`<div class="stdu">${t.use}</div>`:""}<div class="stdn">Változtatás nélkül kiemelve; a kimenete bitre egyezik az eredeti csomagéval, és minden platform ugyanezt a kódot futtatja.</div></div>${appsBox(t.id)}
+  <h2>A BSMC előnye</h2>${consList(t)}`;
+  if(t.custom)h+=t.custom();
+  for(const s0 of t.sets){
+    const {rows,val,lb,b}=mk(t,s0);
+    h+=`${H2(s0.key)}<div class="grid2">`;
+    h+=`<div class="panel"><h3>Teljesítmény <span class="info" tabindex="0" role="button" aria-label="Magyarázat"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="currentColor" opacity=".16"/><circle cx="8" cy="4.6" r="1.15" fill="currentColor"/><rect x="7" y="6.9" width="2" height="5.4" rx="1" fill="currentColor"/></svg><span class="tip" role="tooltip">${s0.unit}${M==="abs"?"":", a BSMC "+ghzTxt()+"-en, a CPU-k a saját órajelükön"}, ${S==="lin"?"lineáris":"logaritmikus"} skála. Hosszabb sáv = több.${M==="clk"&&s0.cap?" A DDR5 plafonja itt "+nf(s0.cap)+" "+s0.unit+" [Sz]. "+DDR5:""}</span></span></h3>${logBars(rows.map(r=>({label:lb(r),v:val(r),c:P[r[0]].c,sq:freePct(t,s0,r[0])==null?null:true})),{unit:s0.unit})}</div>`;
+    if(b){const bv=val(b);
+      h+=`<div class="panel"><h3>A BSMC előnye <span class="info" tabindex="0" role="button" aria-label="Magyarázat"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="currentColor" opacity=".16"/><circle cx="8" cy="4.6" r="1.15" fill="currentColor"/><rect x="7" y="6.9" width="2" height="5.4" rx="1" fill="currentColor"/></svg><span class="tip" role="tooltip">BSMC osztva a platformmal. Zöld: a BSMC jár elöl, piros: a CPU.</span></span></h3>${divBars(rows.map(r=>r[0]==="bsmc"?{label:lb(r),ref:true,c:"bsmc"}:{label:lb(r),v:val(r)==null?null:bv/val(r),c:r[0],sq:freePct(t,s0,r[0]),sqn:FREEN[r[0]],sqg:FREEG[r[0]]}),{span:3})}</div>`;}
+    h+=`</div>`;
+    if(freePct(t,s0,"nv2")!=null)h+=`<p class="freep">A négyzetek: egy BSMC a szerver magjainak ekkora részét szabadítja fel számolásra. Az érték a szerver terhelésétől függ: zöld a legkisebb, kék a legnagyobb érték. Piros: a feladaton dolgozó magok. A mért adatokból számított érték, a tervezett BSMC-változatra.</p>`;
+  }
+  if(t.extra)h+=`<p class="note" style="margin-top:14px">${t.extra}</p>`;
+
+  return h;
+}
+
+/* ---------- CPU + BSMC page: CPU time the BSMC frees (Cambridge Architecture) ---------- */
+// row: [task, subtitle, share A, share B, total text, speedup text]
+const CPUX=[
+ {c:"a72",name:"ARM A72",hz:"1,4 GHz",tip:"Ugyanaz az A72-mag, ugyanaz a kód, egyszer egyedül, egyszer a BSMC 100 MHz-es változatával. A teljes feladat ideje mért, ugyanazok a számok, mint a feladatok oldalán. A remap és a Redis GET kék-zöld bontása a korábbi, részletes mérés aránya, tájékoztató jellegű.",
+  rows:[
+   ["Remap, véletlen tábla","Full HD képkocka",0.73,0.10,"83%","5,8x"],
+   ["Embedding","10 M soros tábla, 128 B-os sorok",null,0.71,"71%","3,5x"],
+   ["Képblokk 64×64","512 MB-os tábla",null,0.66,"66%","2,9x"],
+   ["Lépésköz 4 KB","512 MB-os tábla, 4 B-os elem",null,0.65,"65%","2,8x"],
+   ["Redis GET","Redis 7.2.6",0.51,0.09,"60%","2,5x"],
+   ["Feltöltés (FILL)","a teljes feladat",null,0.52,"52%","2,1x"],
+   ["Másolás (COPY)","a teljes feladat",null,0.52,"52%","2,1x"]],
+  note:"A BSMC-vel egy A72-mag <b>2-6 mag munkáját</b> végzi: remapben 5,8, Redis GET-ben 2,5 magét."},
+ {c:"riscv",name:"RISC-V",hz:"50 MHz",tip:"Ugyanaz a RISC-V mag, ugyanazon a kártyán, egyszer egyedül, egyszer a BSMC-vel. A teljes feladat ideje mért. Ennek a magnak nincs gyorsítótára, ezért a két rész együtt látszik.",
+  rows:[
+   ["Másolás (COPY)","a teljes feladat",null,0.997,"99,7%","348x"],
+   ["Feltöltés (FILL)","a teljes feladat",null,0.993,"99,3%","134x"],
+   ["TF CNN (képfelismerés)","teljes képkocka",null,0.82,"82%","5,6x"],
+   ["STREAM (ADD, TRIAD)","a CPU számol",null,0.75,"71-78%","3,4-4,5x"]]}
+];
+function cpuPage(){
+  let ticks="";
+  for(let q=0;q<=4;q++)ticks+=`<i class="tick" style="left:${q*25}%"></i>`;
+  const sc=`<span style="left:0%">0%</span><span style="left:50%">50%</span><span style="left:100%">100%</span>`;
+  const KW="var(--bsmc)",KC="var(--good)",KT="color-mix(in srgb,var(--good) 70%,var(--bsmc))";
+  let h=`<div class="eyebrow">Cambridge Architecture®</div><h1>A CPU számol, a memória vezérel</h1>
+  <p class="lede">A BSMC a <b>Cambridge Architecture®</b> megvalósítása: a CPU számolóegység, a munkát a memória irányítja. A BSMC-vel a CPU két dolgot nyer:</p>
+  <ul class="cons" style="margin-top:6px">
+   <li><b>Nincs várakozás az adatra:</b> az adat ott van, amikor a CPU-nak kell. Teljes integrációban ez a <b>Zero Latency Memory (ZLM)</b>: a BSMC a teljes memóriakésleltetést eltünteti a CPU elől.</li>
+   <li><b>Nincs adatelőkészítés:</b> a CPU-nak nem kell előkészítenie a következő adatot. Csak a feladat saját számolása marad.</li>
+  </ul>
+  <p>A sáv mutatja, a CPU idejének hány százalékát szabadítja fel a BSMC. A feladat neve alatt a gyorsulás áll.</p>
+  <div class="legend"><span><i class="sw" style="background:${KW}"></i>adatelérés</span><span><i class="sw" style="background:${KC}"></i>adatelőkészítés</span><span><i class="sw" style="background:${KT}"></i>a kettő együtt</span></div>`;
+  for(const p of CPUX){
+    h+=`<div class="h2row"><h2><b>${p.name}</b> <span class="hz">${p.hz}</span> + BSMC ${INFO(p.tip)}</h2></div><div class="panel"><div class="chart bands">`;
+    for(const r of p.rows){
+      const ww=r[2]==null?0:r[2]*100,wc=r[3]*100,tot=ww+wc,inside=tot>40;
+      const bars=r[2]==null?`<div class="bar" style="width:${wc}%;background:${KT}"></div>`:`<div class="bar" style="width:${ww}%;background:${KW};border-radius:3px 0 0 3px"></div><div class="bar" style="left:${ww}%;width:${wc}%;background:${KC};border-radius:0 3px 3px 0"></div>`;
+      const split=r[2]==null?"":`<span class="sz"> (${Math.round(ww)}% + ${Math.round(wc)}%)</span>`;
+      h+=`<div class="row tinted t-${p.c}"><div class="lbl"><b>${r[0]}</b><br><span class="muted">${r[1]} · <b>${r[5]}</b> gyorsabb</span></div><div class="track">${ticks}${bars}<span class="val" style="${inside?`right:${100-tot}%;color:#fff`:`left:${tot}%`}"><b>${r[4]}</b>${split}</span></div></div>`;
+    }
+    h+=`<div class="axis"><div></div><div class="scale">${sc}</div></div></div>${p.note?`<p class="note" style="margin-top:10px">${p.note}</p>`:""}</div>`;
+  }
+  return h;
+}
+
+
+function methodPage(){
+  const PL=[
+   ["bsmc","BSMC","50 / 100 MHz","a tesztben",["FPGA-n, AMD Versal VPK120 kártyán","3 db 64 KB-os Yonder SmartCache™ (összesen 192 KB)","3 db LPDDR4 memória"]],
+   ["riscv","RISC-V","50 MHz","1 mag",["Ugyanazon az FPGA-n, a BSMC mellett","Gyorsítótár és lebegőpontos egység nélkül"]],
+   ["a72","ARM Cortex-A72","1,4 GHz","1 mag",["A Versal-chip beépített CPU-ja","Operációs rendszer nélkül, gyorsítótár bekapcsolva"]],
+   ["ryzen","AMD Ryzen 9 7950X","5,5 GHz","",["16 mag, 64 MB L3 gyorsítótár, DDR5 memória két csatornán","Ubuntu, gcc -O3 -march=native, gyári rendszerbeállítás"]],
+   ["nv2","ARM Neoverse V2","2,8 GHz","",["AWS Graviton4 szerverchip (r8g.metal-24xl): 96 mag","64 KB L1 és 2 MB L2 magonként, 36 MB közös L3 gyorsítótár","754 GB memória, 12 csatorna DDR5-5600","Mért memóriakésleltetés: 115 ns üres, 173 ns terhelt gépen","Linux (Amazon Linux 2023), gcc -O3 -march=native"]],
+   ["nv3","ARM Neoverse V3 (2026)","3,3 GHz","",["AWS Graviton5 szerverchip (r9g.metal-48xl): 192 mag","64 KB L1 és 2 MB L2 magonként, 2 × 96 MB L3 gyorsítótár","1509 GB memória, 12 csatorna DDR5-8800","Mért memóriakésleltetés: 101 ns üres, 202 ns terhelt gépen","Linux (Amazon Linux 2023), gcc -O3 -march=native"]]
+  ];
+  return `<div class="eyebrow">Módszer</div><h1>Hogyan mértünk</h1>
+  <p class="lede">A tesztek az <b>adatelérést</b> mérik, nem a CPU-k számítási kapacitását. A kiválasztott feladatok <b>széles körben használt, szinte számítás nélküli adatkezelési feladatok</b>, amelyek a mai számítógépek teljesítményét visszafogják. Minden platformon ugyanaz a C-kód fut, ugyanazzal az adattal (az ARM Neoverse eltéréseit lásd a mérési szabályoknál). A kimeneteket ellenőrzőösszeg veti össze: platformok és kódszintek között bitre egyeznek.</p>
+  <h2>Platformok</h2>
+  <div class="specs">${PL.map(([k,n,c,cs,li])=>`<div class="spec panel tinted t-${k}"><div class="spec-h"><h3>${n}</h3><div class="spec-c">${c}<small>${cs}</small></div></div><ul>${li.map(x=>`<li>${x}</li>`).join("")}</ul></div>`).join("")}</div>
+  <h2>Kódszintek</h2>
+  <p>A BSMC-t minden CPU <b>leggyorsabb kódjával</b> vetjük össze: a három szint közül azzal, amelyik az adott platformon a legjobb eredményt adta. A grafikonokon a platform neve alatt áll, melyik kód futott. A BSMC a feladat BSMC-változatát futtatja.</p>
+  <dl class="defs">
+   <dt>Naiv</dt><dd>A feladat lényege egyszerű, hordozható C-ben, platformra szabott optimalizálás nélkül.</dd>
+   <dt>Profi</dt><dd>A naiv kód az adott platformra optimalizálva: vektorutasítások (AMD Ryzen AVX2/VNNI, A72 és Neoverse NEON), előolvasás, több szál.</dd>
+   <dt>Standard</dt><dd>Egy széles körben használt csomag megfelelő függvénye, változtatás nélkül kiemelve (OpenCV, FBGEMM, Redis, GAP, TensorFlow Lite Micro, stream.c). A kimenet bitre egyezik az eredeti csomagéval.</dd>
+   <dt>BSMC</dt><dd>Ugyanaz a feladat: az adatelérést a BSMC végzi, a számítást a CPU. A tesztkártyán ez a CPU a RISC-V. Mivel a tesztek az adatelérést mérik, a „gyűjtés” jelölésű sor a BSMC adatelérését mutatja; a teljes feladat (adatelérés és számítás együtt) külön sorban szerepel.</dd>
+  </dl>
+  <h2>Mérési szabályok</h2>
+  <dl class="defs">
+   <dt>Ismétlés</dt><dd>Minden érték három futás legjobbja.</dd>
+   <dt>Gyorsítótár</dt><dd>Minden futás új, véletlen kéréssort kap. A gyorsítótár az ismétlődő adatelérést gyorsítja, a nagy adathalmazokon dolgozó feladatokban viszont az adat ritkán ismétlődik. A mérés ezt a valós helyzetet mutatja.</dd>
+   <dt>Ellenőrzés</dt><dd>Minden kimenetet ellenőrzőösszeg vet össze a referenciával.</dd>
+   <dt>ARM Neoverse</dt><dd>A Neoverse-sorok 2026-11-25-én készültek bérelt AWS-szervereken (Graviton4 és Graviton5), Linux alatt, 1 magon, ugyanazzal a forráskóddal. Néhány tábla itt nagyobb: hash- és fa-keresés 67 M kulcs, lépésközös olvasás 2 GB-os tábla, Redis GET 16,8 M kulcs, másolás 1 GB-os tömb. A remap és a TF CNN ezeken a gépeken nem szerepel: ezek mobil és beágyazott eszközön futó feladatok.</dd>
+  </dl>
+  <h2>Nézetek</h2>
+  <dl class="defs">
+   <dt>BSMC 100 MHz FPGA</dt><dd>A mért sebesség másodpercenként, minden platform a saját órajelén.</dd>
+   <dt>BSMC 2 GHz chiplet</dt><dd>A BSMC 2 GHz-es chipletként: a kártyán mért teljesítménye az órajellel arányosan felskálázva, legfeljebb az AMD Ryzen DDR5 memóriájának mért plafonjáig (véletlen olvasás 684 M cache-sor/s, sorban olvasás 54-70 GB/s). Minden CPU a saját órajelén mért értékén áll. A Remap oldalon a plafon a kártya LPDDR4 memóriája.</dd>
+   <dt>BSMC HBM-ben</dt><dd>Ugyanez a HBM memóriával integrálva, memóriaplafon nélkül.</dd>
+  </dl>
+  <h2>Jelölések</h2>
+  <dl class="defs">
+   <dt><span class="tag">[M]</span></dt><dd>Mért érték (jelölés nélkül is ez az alapeset).</dd>
+   <dt><span class="tag">[Sz]</span></dt><dd>Mért értékből számolt érték.</dd>
+   <dt><span class="tag">[B]</span></dt><dd>Becslés.</dd>
+  </dl>`;
+}
+
+/* ---------- race (hero) ---------- */
+const RACE={
+ redis:{n:"Redis GET",u:"GET",cap:171,rows:[["bsmc",3.0,100],["ryzen",3.98],["ryzen16",51.5],["a72",1.20],["nv2",3.1],["nv3",3.8],["riscv",0.020]]},
+ hash:{n:"Hash-keresés",u:"keresés",cap:684,rows:[["bsmc",81.1],["ryzen",113.7],["ryzen16",653.2],["a72",21.6],["nv2",89.0],["nv3",85.9],["riscv",0.735]]},
+ bfs:{n:"Gráfbejárás",u:"él",cap:684,rows:[["bsmc",67.4],["ryzen",394.4],["a72",29.6],["nv2",295.8],["nv3",353.0],["riscv",1.19]]},
+ remap:{n:"Remap, véletlen",u:"képpont",cap:342,rows:[["bsmc",101,100],["a72",17.4],["riscv",0.45]]}
+};
+const HC={bsmc:"#5b93f5",ryzen:"#c49bff",ryzen16:"#a98ae0",a72:"#95d600",riscv:"#f2b826",nv2:"#35c9c9",nv3:"#1b93a3"};
+let race={t:"redis",m:"real",dots:[],acc:{},raf:0,last:0,cnt:{}};
+function raceRates(){const R=RACE[race.t];const at=(k,v,m)=>SCL(k)?v*GHZ/(m||P[k].mhz):v;const r1=(R.rows.find(r=>r[0]==="ryzen")||[0,0])[1];return byOrd(R.rows).map(([k,v,m])=>[k,k==="bsmc"?v*YK():v,m]).map(([k,v,m])=>({k,m,v:race.m==="real"?v:race.m==="ideal"?at(k,v,m):Math.min(at(k,v,m),Math.max(R.cap,v))}))}
+function raceCaption(){
+  const R=RACE[race.t],rs=raceRates(),b=rs[0].v;
+  const nm=k=>`<b style="color:${HC[k]}">${P[k].n}</b>`;
+  const head=race.m==="real"?"Valós sebesség":race.m==="ideal"?"BSMC 2 GHz HBM-ben":"BSMC 2 GHz chiplet, DDR5-plafonnal";
+  document.getElementById("rcap").innerHTML=`<div><span class="rh">${head}, M ${R.u}/s</span>${rs.map(r=>`<span class="it">${nm(r.k)} ${nf(r.v)}</span>`).join("")}</div><div><span class="rh">BSMC előnye</span>${rs.slice(1).map(r=>`<span class="it">${nm(r.k)} ${xf(b/r.v)}</span>`).join("")}</div>`;
+}
+function raceStart(){
+  const cv=document.getElementById("race");if(!cv)return;
+  const ctx=cv.getContext("2d");
+  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function size(){const w=cv.clientWidth||600,dpr=devicePixelRatio||1,h=Math.round(Math.max(290,Math.min(330,w*0.42)));cv.width=w*dpr;cv.height=h*dpr;cv.style.height=h+"px";ctx.setTransform(dpr,0,0,dpr,0,0);race.W=w;race.H=h}
+  size();addEventListener("resize",size);
+  race.m=M==="abs"?"real":M;race.dots=[];race.acc={};race.cnt={};
+  cancelAnimationFrame(race.raf);race.last=performance.now();
+  function frame(now){
+    if(!document.getElementById("race"))return;
+    const dt=Math.min(0.05,(now-race.last)/1000);race.last=now;
+    const rs=raceRates(),max=Math.max(...rs.map(r=>r.v));
+    const W=race.W,H=race.H,labW=Math.min(150,W*0.3),laneH=(H-10)/rs.length,x0=labW+8,x1=W-8;
+    ctx.clearRect(0,0,W,H);
+    rs.forEach((r,i)=>{
+      const y=5+laneH*i+laneH/2, rate=r.v/max*46; // dots per second shown
+      ctx.fillStyle="#15232b";ctx.fillRect(x0,y-laneH*0.32,x1-x0,laneH*0.64);
+      if(!reduce){race.acc[r.k]=(race.acc[r.k]||0)+rate*dt;while(race.acc[r.k]>=1){race.acc[r.k]-=1;race.dots.push({k:r.k,i,x:x0,j:(Math.random()-.5)*laneH*0.4})}}
+      ctx.fillStyle=HC[r.k];ctx.font="600 13px 'IBM Plex Sans Condensed',sans-serif";ctx.textBaseline="middle";
+      ctx.fillText(P[r.k].n,4,y-8);
+      ctx.fillStyle="#8fa2ad";ctx.font="500 12px 'IBM Plex Mono',monospace";
+      ctx.fillText(nf(r.v)+" M/s"+(race.m!=="real"&&SCL(r.k)?" · 2 GHz":r.m?` · ${r.m} MHz`:r.k==="bsmc"||r.k==="riscv"?" · 50 MHz":" · "+HZ[r.k]),4,y+9);
+      if(reduce){const w=Math.max(2,(x1-x0)*Math.log10(1+r.v/max*999)/3);ctx.fillStyle=HC[r.k];ctx.fillRect(x0,y-laneH*0.2,w,laneH*0.4)}
+    });
+    if(!reduce){
+      const sp=(x1-x0)/1.6;
+      race.dots=race.dots.filter(d=>{d.x+=sp*dt;if(d.x>x1){race.cnt[d.k]=(race.cnt[d.k]||0)+1;return false}const y=5+laneH*d.i+laneH/2+d.j;ctx.fillStyle=HC[d.k];ctx.beginPath();ctx.arc(d.x,y,3.2,0,6.283);ctx.fill();return true});
+    }
+    race.raf=requestAnimationFrame(frame);
+  }
+  race.raf=requestAnimationFrame(frame);
+  document.querySelectorAll("[data-rt]").forEach(b=>b.onclick=()=>{race.t=b.dataset.rt;race.dots=[];race.acc={};document.querySelectorAll("[data-rt]").forEach(x=>x.setAttribute("aria-pressed",x===b));raceCaption()});
+  raceCaption();
+  // prefill so the first frame is not empty
+  if(!reduce){const rs=raceRates(),max=Math.max(...rs.map(r=>r.v));rs.forEach((r,i)=>{const n=Math.round(r.v/max*46*1.6);for(let j=0;j<n;j++)race.dots.push({k:r.k,i,x:0,j:0,pre:j/n})})}
+  race.dots.forEach(d=>{if(d.pre!=null){const W=race.W,labW=Math.min(150,W*0.3),x0=labW+8,x1=W-8,laneH=(race.H-10)/raceRates().length;d.x=x0+(x1-x0)*d.pre;d.j=(Math.random()-.5)*laneH*0.4;delete d.pre}});
+}
+document.addEventListener("DOMContentLoaded",()=>{});
+
+/* ---------- router ---------- */
+const PAGES=[{id:"attekintes",nav:"Áttekintés",r:overview},{id:"cpu",nav:"CPU + BSMC",r:cpuPage},...T.map(t=>({id:t.id,nav:t.nav,r:()=>taskPage(t)})),{id:"modszer",nav:"Módszer",r:methodPage}];
+// headline result per page, shown in the menu and on the overview cards
+const HEAD={cpu:["2-6 mag","munkája egy A72-n"],masolas:["2,1x","az A72-höz"],bejaras:["2,9x","az A72-höz"],embedding:["3,5x","az A72-höz"],remap:["5,8x","az A72-höz"],kereses:["3,7x","az A72-höz"],bfs:["2,2x","az A72-höz"],redis:["2,5x","az A72-höz"],tf:["5,6x","a RISC-V-hez"]};
+const FAQ=`<h2>Gyakori kérdések</h2><div class="faq"><details><summary>Miért 2 GHz-en mutatjuk a BSMC-t, ha a kártyán 100 MHz-en fut?</summary><p>A termék chiplet. A tesztkártyán a BSMC FPGA-n fut, ezért a mért eredményét arányosan számoljuk át 2 GHz-re, de legfeljebb a memória mért korlátjáig. A CPU-k számait nem számoljuk át: mindegyik a saját órajelén mért értékén áll.</p></details><details><summary>Hol látom a mért számokat?</summary><p>A „BSMC 100 MHz FPGA” gombbal. Ott minden szám a gépen mért, mindenki a saját órajelén.</p></details><details><summary>Mit jelent a „BSMC HBM-ben”?</summary><p>A BSMC 2 GHz-es chipletként, a HBM memóriával integrálva: a memória plafonja nem fogja vissza. A CPU-k a saját órajelükön mért értékükön állnak.</p></details><details><summary>Mi a Yonder SmartCache™, és mit jelent az 5 és 10 Yonder?</summary><p>A BSMC egysége. A mérés 3 db 64 KB-ossal készült; az 5 és 10 Yonder gomb azt mutatja, mit hozna több egység, arányosan számolva.</p></details><details><summary>Mennyire frissek a számok?</summary><p>Az oldal minden fejlesztési teszt után automatikusan frissül a gépeinken. A fejlécben álló dátum a legfrissebb itt látható mérés napja.</p></details></div>`;
+const CARDS=()=>`<h2>Nézd meg részletesen</h2><p class="muted">Feladatonként a mért eredmény, minden CPU ellen, több nézetből.</p><div class="navcards">${PAGES.filter(p=>HEAD[p.id]).map(p=>`<a class="navcard" href="#${p.id}"><span class="ncn">${p.nav}</span><span class="ncx">${HEAD[p.id][0]}</span><span class="ncs">${HEAD[p.id][1]}</span><span class="nco">Megnyitás →</span></a>`).join("")}</div>`;
+document.getElementById("nav").innerHTML=PAGES.map(p=>`<a href="#${p.id}" data-id="${p.id}">${p.nav}</a>`).join("");
+function show(keep){
+  const id=(location.hash||"").slice(1);
+  const pg=PAGES.find(p=>p.id===id)||PAGES[0];
+  const i=PAGES.indexOf(pg), prev=PAGES[i-1], next=PAGES[i+1];
+  CUR=null;ML=0;
+  document.getElementById("main").innerHTML=pg.r()+FAQ+(pg.id==="attekintes"?CARDS():"")+`<footer>${pg.id==="modszer"?"Minden szám gépen mért (2026-11-19; ARM Neoverse: 2026-11-25), kivéve a [Sz] számolt és a [B] becsült értékeket.":""}<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:10px">${prev?`<a href="#${prev.id}">← ${prev.nav}</a>`:"<span></span>"}${next?`<a class="nextbtn" href="#${next.id}"><small>Következő</small>${next.nav} →</a>`:""}</div><div class="lang"><a href="index.html" title="English" aria-label="English" lang="en" onclick="this.href=this.getAttribute('href').split('#')[0]+location.hash">🇬🇧</a><a href="bsmc_results_neoverse_hu.html" title="Magyar" aria-label="Magyar" lang="hu" aria-current="true">🇭🇺</a></div><div style="margin-top:14px;text-align:center">© 2026 Blueshift Memory</div></footer>`;
+  document.querySelectorAll("#nav a").forEach(a=>a.toggleAttribute("aria-current",a.dataset.id===pg.id)||a.removeAttribute("aria-current"));
+  document.querySelectorAll("#nav a").forEach(a=>{if(a.dataset.id===pg.id)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  document.querySelectorAll(".info .tip").forEach(t=>{if(t.dataset.split)return;t.dataset.split=1;t.innerHTML=t.innerHTML.split(/(?<=[.!?:])\s+(?=[A-ZÁÉÍÓÖŐÚÜŰ„])/).map(x=>`<span class="ln">${x}</span>`).join("")});
+  colorBrands(document.getElementById("main"));
+  if(pg.id==="attekintes"){raceStart();}else{cancelAnimationFrame(race.raf)}
+  document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===M));
+  {const cur=document.querySelector("#nav a[aria-current]");const nv=document.getElementById("nav");if(cur&&nv)nv.scrollLeft=Math.max(0,cur.offsetLeft-nv.offsetLeft-16);}
+  if(!keep)window.scrollTo(0,0);
+}
+
+const BRRE=/\b(AMD Ryzen|Ryzen|RISC-V|ARM Neoverse V[123]|Neoverse V[123]|Neoverse|Cortex-A72|A72|ARM)(?![A-Za-z0-9])/g;
+function colorBrands(root){
+  if(!root)return;
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const p=n.parentElement;if(!p||p.closest("svg,script,style,nav,button,.br,.val,.scale"))return NodeFilter.FILTER_REJECT;BRRE.lastIndex=0;return BRRE.test(n.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT}});
+  const ns=[];
+  while(w.nextNode())ns.push(w.currentNode);
+  for(const n of ns){
+    const f=document.createDocumentFragment();
+    let last=0;
+    const t=n.nodeValue;
+    BRRE.lastIndex=0;
+    for(const m of t.matchAll(BRRE)){
+      if(m.index>last)f.appendChild(document.createTextNode(t.slice(last,m.index)));
+      const sp=document.createElement("span");
+      const k=/Ryzen/.test(m[1])?"ryzen":/Neoverse/.test(m[1])?"nv":m[1]==="RISC-V"?"riscv":"a72";
+      sp.className="br br-"+k;
+      sp.textContent=m[1];
+      f.appendChild(sp);
+      last=m.index+m[1].length;
+    }
+    if(last<t.length)f.appendChild(document.createTextNode(t.slice(last)));
+    n.replaceWith(f);
+  }
+}
+addEventListener("hashchange",()=>{M="clk";S="lin";Y=3;show()});
+function fitTip(e){const i=e.target.closest&&e.target.closest(".info");if(!i)return;const t=i.querySelector(".tip");t.style.left="";t.style.right="";requestAnimationFrame(()=>{const r=t.getBoundingClientRect(),over=r.right-(document.documentElement.clientWidth-16);if(over>0)t.style.left=(parseFloat(getComputedStyle(t).left)-over)+"px"})}
+document.addEventListener("mouseover",fitTip);document.addEventListener("focusin",fitTip);
+document.addEventListener("click",e=>{const b=e.target.closest("[data-y]");if(!b)return;Y=+b.dataset.y;show(true)});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-scale]");if(!b)return;S=b.dataset.scale;try{localStorage.setItem("bsmc-scale",S)}catch(_){}show(true)});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-mode]");if(!b)return;M=b.dataset.mode;try{localStorage.setItem("bsmc-mode2",M)}catch(_){}show(true)});
+show();
+</script>
+
+</body>
+</html>

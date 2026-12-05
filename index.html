@@ -208,12 +208,13 @@ dl.defs dt:last-of-type,dl.defs dd:last-of-type{border-bottom:0}
 .tile:hover{border-color:var(--bsmc)}.tn{font:600 16px var(--f-head)}.tk{font:500 11px var(--f-mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}.td{font-size:13px;line-height:1.4;margin-top:4px}.ts{font-size:12px;color:var(--bsmc);margin-top:auto;padding-top:6px}
 @media (max-width:760px){.tiles{grid-template-columns:1fr 1fr}}
 @media (max-width:560px){.stdbox{grid-template-columns:1fr}.stdn,.stdu{grid-column:1}}
+.lang{display:flex;gap:2px;align-items:center;justify-content:center;margin-top:10px}.lang a{text-decoration:none;font-size:12px;line-height:1;padding:2px;opacity:.35}.lang a:hover,.lang a[aria-current="true"]{opacity:.9}
 </style>
 </head>
 <body>
 
 <header class="top"><div class="wrap">
-  <div class="brand">BSMC benchmark results <small>BSMC · RISC-V · ARM A72 · AMD Ryzen · ARM Neoverse · 2026-11-25</small></div>
+  <div class="brand">BSMC benchmark results <small>BSMC · RISC-V · ARM A72 · AMD Ryzen · ARM Neoverse · 2026-12-05</small></div>
   <nav id="nav" aria-label="Pages"></nav>
 </div></header>
 
@@ -256,19 +257,19 @@ const T=[
   what:"Sequential copy (STREAM COPY) and fill (FILL) of a large memory region, plus the STREAM kernels. This is raw memory bandwidth, with sequential reads and writes.",
   std:'glibc memcpy/memset; <a href="https://www.cs.virginia.edu/stream/" target="_blank" rel="noopener">stream.c (McCalpin)</a>',
   sets:[
-   {key:"STREAM COPY",ysc:1,cap:70,unit:"GB/s",perClk:"bytes/clock",rows:[["riscv",0.021,"libc"],["bsmc",20.65,"",100],["a72",9.98,"libc"],["nv2",57.9,"libc, 1 core"],["nv3",58.3,"libc, 1 core"],["ryzen",49.4,"AVX2"],["ryzen16",52.6,"AVX2"]]},
-   {key:"FILL",ysc:1,cap:56,unit:"GB/s",perClk:"bytes/clock",rows:[["riscv",0.025,"optimized"],["bsmc",18.85,"",100],["a72",8.96,"libc"],["nv2",68.8,"libc, 1 core"],["nv3",70.4,"libc, 1 core"],["ryzen",28.7,"libc"],["ryzen16",55.7,"AVX2"]]},
-   {key:"STREAM TRIAD",cap:70,unit:"GB/s",perClk:"bytes/clock",rows:[["riscv",0.0163,"naive"],["bsmc",2.66,"data movement only"],["a72",6.36,"NEON"],["nv2",49.8,"NEON, 1 core"],["nv3",49.1,"NEON, 1 core"],["ryzen",48.3,"AVX2"],["ryzen16",51.7,"AVX2"]]}
+   {key:"STREAM COPY",ysc:1,cap:70,unit:"GB/s",perClk:"bytes/clock",rows:[["riscv",0.022,"libc"],["bsmc",21.30,"",100],["a72",9.98,"libc"],["nv2",57.9,"libc, 1 core"],["nv3",58.3,"libc, 1 core"],["ryzen",50.6,"AVX2"],["ryzen16",53.7,"AVX2"]]},
+   {key:"FILL",ysc:1,cap:56,unit:"GB/s",perClk:"bytes/clock",rows:[["riscv",0.029,"optimized"],["bsmc",18.84,"",100],["a72",8.96,"libc"],["nv2",68.8,"libc, 1 core"],["nv3",70.4,"libc, 1 core"],["ryzen",28.8,"libc"],["ryzen16",56.7,"libc"]]},
+   {key:"STREAM TRIAD",cap:70,unit:"GB/s",perClk:"bytes/clock",rows:[["riscv",0.0181,"optimized"],["bsmc",2.67,"data movement only"],["a72",6.38,"NEON"],["nv2",49.8,"NEON, 1 core"],["nv3",49.1,"NEON, 1 core"],["ryzen",47.2,"AVX2"],["ryzen16",51.9,"AVX2"]]}
   ],
   note:"CPUs ship a dedicated <b>hardware prefetcher</b> for this pattern: vendors know that <b>data access is the bottleneck</b>. But the prefetcher is <b>built for simple, predictable access patterns</b>; it cannot help with complex data access. <b>Even the simplest BSMC configuration handles 4-dimensional traversal</b>, and it covers complex data access as well."},
  {id:"strides",use:'Its Python package alone has been <a href="https://pepy.tech/projects/opencv-python" target="_blank" rel="noopener">downloaded more than 1.2 billion times</a> (PyPI).',nav:"Strided",title:"Strided and tiled reads",
   what:"What happens when the next item is not the adjacent one? A 512 MB table with a cold cache, read sequentially, with strides from 64 B to 64 KB, and in 64×64 tiles.",
   std:'<a href="https://opencv.org/" target="_blank" rel="noopener">OpenCV</a> transpose / ROI copy, strided copy',
   sets:[
-   {ysc:1,key:"4 KB stride (4 B elements)",cap:684,unit:"M elements/s",perClk:"elements/clock",rows:[["riscv",2.9,"std"],["bsmc",128,"",100],["a72",45,"std"],["nv2",161.5,"naive, 1 core"],["nv3",132.6,"naive, 1 core"],["ryzen",95.5,"std"],["ryzen16",309,"optimized"]]},
-   {ysc:1,key:"64 KB+4 stride (4 B elements)",cap:684,unit:"M elements/s",perClk:"elements/clock",rows:[["riscv",2.7,"std"],["bsmc",25.2,"",100],["a72",11.5,"std"],["nv2",454.7,"NEON, 1 core"],["nv3",389.5,"NEON, 1 core"],["ryzen",161,"optimized"],["ryzen16",495,"optimized"]]},
-   {ysc:1,key:"64×64 tile",cap:13500,unit:"M elements/s",perClk:"elements/clock",rows:[["riscv",2.5,"naive"],["bsmc",1015,"",100],["a72",346,"NEON"],["nv2",6019,"NEON, 1 core"],["nv3",4607,"std, 1 core"],["ryzen",2926,"optimized"],["ryzen16",4443,"optimized"]]},
-   {ysc:1,key:"Sequential read (baseline)",cap:13500,unit:"M elements/s",perClk:"elements/clock",rows:[["riscv",3.0,"std"],["bsmc",2492,"",100],["a72",1890,"NEON"],["nv2",8353,"NEON, 1 core"],["nv3",6886,"NEON, 1 core"],["ryzen",11080,"AVX"],["ryzen16",10753,"AVX"]]}
+   {ysc:1,key:"4 KB stride (4 B elements)",cap:684,unit:"M elements/s",perClk:"elements/clock",rows:[["riscv",3.0,"std"],["bsmc",130,"",100],["a72",46,"std"],["nv2",161.5,"naive, 1 core"],["nv3",132.6,"naive, 1 core"],["ryzen",116.1,"naive"],["ryzen16",354,"AVX2"]]},
+   {ysc:1,key:"64 KB+4 stride (4 B elements)",cap:684,unit:"M elements/s",perClk:"elements/clock",rows:[["riscv",2.8,"std"],["bsmc",25.6,"",100],["a72",11.6,"std"],["nv2",454.7,"NEON, 1 core"],["nv3",389.5,"NEON, 1 core"],["ryzen",164,"AVX2"],["ryzen16",498,"naive"]]},
+   {ysc:1,key:"64×64 tile",cap:13500,unit:"M elements/s",perClk:"elements/clock",rows:[["riscv",2.7,"naive"],["bsmc",1015,"",100],["a72",328,"NEON"],["nv2",6019,"NEON, 1 core"],["nv3",4607,"std, 1 core"],["ryzen",2970,"AVX2"],["ryzen16",4614,"std"]]},
+   {ysc:1,key:"Sequential read (baseline)",cap:13500,unit:"M elements/s",perClk:"elements/clock",rows:[["riscv",3.1,"std"],["bsmc",2572,"",100],["a72",1889,"NEON"],["nv2",8353,"NEON, 1 core"],["nv3",6886,"NEON, 1 core"],["ryzen",11295,"AVX2"],["ryzen16",11110,"AVX2"]]}
   ],
   note:"With strided reads the CPU prefetcher cannot follow the pattern, and throughput drops to a fraction. The 100 MHz version of the BSMC is <b>faster than a 1.4 GHz A72 core in every case</b>: <b>1.3x</b> for sequential reads, <b>1.5-2.8x</b> with strides and <b>2.9x</b> on tiles.",
   custom:()=>{
@@ -290,7 +291,7 @@ const T=[
   what:"Gathering random rows from a 10-million-row table (128-byte rows). This is the core of embedding lookups in recommender systems (DLRM) and language models.",
   std:'<a href="https://docs.pytorch.org/FBGEMM/" target="_blank" rel="noopener">FBGEMM</a> EmbeddingSpMDM_ref (<a href="https://pytorch.org/" target="_blank" rel="noopener">PyTorch</a> embedding_bag)',
   sets:[
-   {key:"GATHER, 128 B rows",cap:342,unit:"M rows/s",perClk:"rows/clock",rows:[["riscv",0.0745,"FBGEMM"],["bsmc",52.9,"",100],["a72",15.1,"NEON"],["nv2",62.0,"NEON, 1 core"],["nv3",67.4,"NEON, 1 core"],["ryzen",72.9,"FBGEMM"],["ryzen16",222.5,"AVX2"]]}
+   {key:"GATHER, 128 B rows",cap:342,unit:"M rows/s",perClk:"rows/clock",rows:[["riscv",0.0787,"naive"],["bsmc",52.0,"",100],["a72",15.1,"NEON"],["nv2",62.2,"NEON, 1 core"],["nv3",67.4,"NEON, 1 core"],["ryzen",76.8,"FBGEMM"],["ryzen16",229.4,"AVX2"]]}
   ],
   note:["<b>BSMC 100 MHz FPGA:</b> the ARM A72 with the BSMC <b>gathers 3.5x faster</b> than on its own with the best NEON code (52.9 vs 15.1 M rows/s), and <b>6.5x</b> faster than the standard FBGEMM code (8.2 M rows/s).","<b>BSMC 2 GHz chiplet, with the DDR5 cap:</b> the BSMC <b>gathers 5x more rows than an AMD Ryzen core</b> and <b>23x more than an A72 core</b>."],
   },
@@ -300,16 +301,16 @@ const T=[
   what:"Lens distortion correction (remap): every output pixel reads four neighbours at positions given by a lookup table. Full HD frames, with a random map and a fisheye map.",
   std:'<a href="https://www.amd.com/en/developer/resources/technical-articles/2026/faster-perception-for-physical-ai.html" target="_blank" rel="noopener">OpenCV</a> remapBilinear',
   sets:[
-   {key:"Remap, random map",cap:225,unit:"M pixels/s",perClk:"pixels/clock",rows:[["riscv",0.44,"OpenCV"],["bsmc",101,"",100],["a72",17.4,"NEON"]]},
-   {key:"Remap, fisheye",cap:3900,unit:"M pixels/s",perClk:"pixels/clock",rows:[["riscv",0.46,"OpenCV"],["bsmc",63.1,"gather"],["a72",76.0,"NEON"]]}
+   {key:"Remap, random map",cap:225,unit:"M pixels/s",perClk:"pixels/clock",rows:[["riscv",0.45,"OpenCV"],["bsmc",101,"",100],["a72",17.4,"NEON"]]},
+   {key:"Remap, fisheye",cap:3900,unit:"M pixels/s",perClk:"pixels/clock",rows:[["riscv",0.46,"OpenCV"],["bsmc",63.2,"gather"],["a72",76.1,"NEON"]]}
   ],
   note:["Camera pipelines run on <b>embedded ARM and RISC-V</b> (automotive, robotics, drones).","With a random map, the 100 MHz version of the BSMC is <b>5.8x faster than a 1.4 GHz A72 core</b>: the A72 slows to a quarter of its speed, while <b>BSMC throughput is independent of the access pattern</b>."]},
  {id:"search",use:'<a href="https://db-engines.com/en/ranking/key-value+store" target="_blank" rel="noopener">No. 1 key-value store</a> in the DB-Engines ranking (of 72 systems, September 2026).',nav:"Hash, tree",title:"Hash lookup and tree search",
   what:"Key lookup in a 512 MB hash table and in a B+ tree (2^24 keys). Every lookup is a random memory read; a tree search is a chain of dependent reads.",
   std:'<a href="https://redis.io/" target="_blank" rel="noopener">Redis 7.2.6</a> dictFind (SipHash), <a href="https://redis.io/docs/latest/develop/data-types/sorted-sets/" target="_blank" rel="noopener">Redis ZSET skip list</a>',
   sets:[
-   {key:"Hash lookup",cap:684,unit:"M lookups/s",perClk:"lookups/clock",rows:[["riscv",0.724,"naive"],["bsmc",80.1,"gather"],["a72",21.5,"NEON"],["nv2",89.0,"naive, 1 core"],["nv3",86.0,"naive, 1 core"],["ryzen",113.7,"AVX2"],["ryzen16",624.8,"AVX2"]]},
-   {key:"Tree search (B+ tree) [E]",cap:456,unit:"M lookups/s",perClk:"lookups/clock",rows:[["riscv",0.0707,"naive"],["bsmc",56.3,"gather, estimate [E]"],["a72",6.63,"NEON"],["nv2",27.4,"NEON, 1 core"],["nv3",30.6,"NEON, 1 core"],["ryzen",43.3,"AVX2"],["ryzen16",435.9,"AVX2"]]}
+   {key:"Hash lookup",cap:684,unit:"M lookups/s",perClk:"lookups/clock",rows:[["riscv",0.735,"naive"],["bsmc",81.1,"gather"],["a72",21.6,"NEON"],["nv2",89.0,"naive, 1 core"],["nv3",85.9,"naive, 1 core"],["ryzen",113.7,"AVX2"],["ryzen16",653.2,"AVX2"]]},
+   {key:"Tree search (B+ tree) [E]",cap:456,unit:"M lookups/s",perClk:"lookups/clock",rows:[["riscv",0.0709,"naive"],["bsmc",56.3,"gather, estimate [E]"],["a72",6.63,"NEON"],["nv2",32.8,"NEON, 1 core"],["nv3",32.5,"NEON, 1 core"],["ryzen",46.4,"AVX2"],["ryzen16",440.2,"AVX2"]]}
   ],
   note:["<b>Competitive in absolute terms:</b> in hash lookup, the 50 MHz version of the BSMC reaches <b>70% of a 5.5 GHz AMD Ryzen core</b> (80 vs 114 M lookups/s) at a <b>110x lower clock</b>.","In hash lookup, the 50 MHz version of the BSMC is <b>3.7x faster than a 1.4 GHz ARM A72 core</b> (80 vs 21.5 M lookups/s)."],
   
@@ -318,15 +319,15 @@ const T=[
   what:"Breadth-first search on a random graph with 4-8 million vertices and 33-67 million edges. Every step is a random read of adjacency lists.",
   std:'<a href="https://arxiv.org/abs/1508.03619" target="_blank" rel="noopener">GAP Benchmark Suite</a>, DOBFS (direction-optimizing BFS)',
   sets:[
-   {key:"BFS",cap:684,unit:"M edges/s",perClk:"edges/clock",rows:[["riscv",1.17,"GAP"],["bsmc",65.5,"gather"],["a72",29.6,"GAP"],["nv2",295.3,"GAP, 1 core"],["nv3",351.9,"GAP, 1 core"],["ryzen",380.2,"GAP"]]}
+   {key:"BFS",cap:684,unit:"M edges/s",perClk:"edges/clock",rows:[["riscv",1.19,"naive"],["bsmc",67.4,"gather"],["a72",29.6,"GAP"],["nv2",295.8,"GAP, 1 core"],["nv3",353.0,"GAP, 1 core"],["ryzen",394.4,"GAP"]]}
   ],
   note:"The 50 MHz version of the BSMC is <b>2.2x faster than a 1.4 GHz ARM A72 core</b> (65.5 vs 29.6 M edges/s)."},
  {id:"redis",use:'<a href="https://db-engines.com/en/ranking/key-value+store" target="_blank" rel="noopener">No. 1 key-value store</a> in the DB-Engines ranking (of 72 systems, September 2026).',nav:"Redis GET",title:"Redis GET",
   what:"The memory path of the Redis GET command, without networking: bucket, entry, key, value. That is four dependent random reads per request, on a Redis 7.2.6 keyspace.",
   std:'<a href="https://redis.io/" target="_blank" rel="noopener">Redis 7.2.6</a> lookupKeyRead → dictFind → addReplyBulk',
   sets:[
-   {key:"Redis GET",cap:171,unit:"M GET/s",perClk:"GET/clock",rows:[["riscv",0.019,"Redis"],["bsmc",3.0,"Redis",100],["a72",1.20,"Redis"],["nv2",3.1,"Redis, 1 core"],["nv3",3.8,"Redis, 1 core"],["ryzen",3.95,"Redis"],["ryzen16",49.4,"Redis"]]},
-   {key:"Optimized store",cap:342,unit:"M GET/s",perClk:"GET/clock",rows:[["riscv",0.025,"custom store"],["bsmc",8.8,"compact store"],["a72",3.95,"NEON"],["nv2",17.6,"NEON, 1 core"],["nv3",20.4,"NEON, 1 core"],["ryzen",19.9,"AVX2"],["ryzen16",211.3,"AVX2"]]}
+   {key:"Redis GET",cap:171,unit:"M GET/s",perClk:"GET/clock",rows:[["riscv",0.020,"Redis"],["bsmc",3.0,"Redis",100],["a72",1.20,"Redis"],["nv2",3.1,"Redis, 1 core"],["nv3",3.8,"Redis, 1 core"],["ryzen",3.98,"Redis"],["ryzen16",51.5,"Redis"]]},
+   {key:"Optimized store",cap:342,unit:"M GET/s",perClk:"GET/clock",rows:[["riscv",0.027,"naive"],["bsmc",8.8,"compact store"],["a72",3.96,"NEON"],["nv2",17.6,"NEON, 1 core"],["nv3",20.4,"NEON, 1 core"],["ryzen",19.8,"AVX2"],["ryzen16",212.7,"AVX2"]]}
   ],
   note:["<b>Close behind an AMD Ryzen core:</b> 3.0 vs 3.95 M GET/s. The 100 MHz version of the BSMC with LPDDR4 memory, the AMD Ryzen core at 5.5 GHz with DDR5.","Four dependent reads per GET: <b>the BSMC's strongest ground</b>."],
   },
@@ -334,8 +335,8 @@ const T=[
   what:"The two int8 convolutions of the TensorFlow MNIST model, with the model's own weights and 10 images. The output is bit-exact with TensorFlow Lite Micro.",
   std:'<a href="https://developers.google.com/edge/litert/microcontrollers/overview" target="_blank" rel="noopener">TensorFlow Lite Micro</a> ConvPerChannel',
   sets:[
-   {key:"TFLM code",unit:"frames/s",perClk:"frames/M clocks",scale:1e6,rows:[["riscv",5.4,"TFLM"],["bsmc",30.0,"RISC-V + BSMC"]]},
-   {key:"Best code",unit:"frames/s",perClk:"frames/M clocks",scale:1e6,rows:[["riscv",6.4,"naive"],["bsmc",30.0,"RISC-V + BSMC"]]}
+   {key:"TFLM code",unit:"frames/s",perClk:"frames/M clocks",scale:1e6,rows:[["riscv",5.5,"TFLM"],["bsmc",24.6,"RISC-V + BSMC"]]},
+   {key:"Best code",unit:"frames/s",perClk:"frames/M clocks",scale:1e6,rows:[["riscv",6.4,"naive"],["bsmc",24.6,"RISC-V + BSMC"]]}
   ],
   note:["A full frame on the RISC-V runs <b>5.6x faster</b> with the BSMC.","Here the BSMC gathers the data and the test board's CPU does the arithmetic. Frames/s therefore reflects the <b>limit of the test interconnect</b>, not BSMC performance. With the compute unit attached directly to the BSMC (integration), computation receives data at BSMC speed."]}
 ];
@@ -611,10 +612,10 @@ function methodPage(){
 
 /* ---------- race (hero) ---------- */
 const RACE={
- redis:{n:"Redis GET",u:"GET",cap:171,rows:[["bsmc",3.0,100],["ryzen",3.95],["ryzen16",49.4],["a72",1.20],["nv2",3.1],["nv3",3.8],["riscv",0.019]]},
- hash:{n:"Hash lookup",u:"lookups",cap:684,rows:[["bsmc",80.1],["ryzen",113.7],["ryzen16",624.8],["a72",21.5],["nv2",89.0],["nv3",86.0],["riscv",0.724]]},
- bfs:{n:"Graph traversal",u:"edges",cap:684,rows:[["bsmc",65.5],["ryzen",380.2],["a72",29.6],["nv2",295.3],["nv3",351.9],["riscv",1.17]]},
- remap:{n:"Remap, random",u:"pixels",cap:342,rows:[["bsmc",101,100],["a72",17.4],["riscv",0.44]]}
+ redis:{n:"Redis GET",u:"GET",cap:171,rows:[["bsmc",3.0,100],["ryzen",3.98],["ryzen16",51.5],["a72",1.20],["nv2",3.1],["nv3",3.8],["riscv",0.020]]},
+ hash:{n:"Hash lookup",u:"lookups",cap:684,rows:[["bsmc",81.1],["ryzen",113.7],["ryzen16",653.2],["a72",21.6],["nv2",89.0],["nv3",85.9],["riscv",0.735]]},
+ bfs:{n:"Graph traversal",u:"edges",cap:684,rows:[["bsmc",67.4],["ryzen",394.4],["a72",29.6],["nv2",295.8],["nv3",353.0],["riscv",1.19]]},
+ remap:{n:"Remap, random",u:"pixels",cap:342,rows:[["bsmc",101,100],["a72",17.4],["riscv",0.45]]}
 };
 const HC={bsmc:"#5b93f5",ryzen:"#c49bff",ryzen16:"#a98ae0",a72:"#95d600",riscv:"#f2b826",nv2:"#35c9c9",nv3:"#1b93a3"};
 let race={t:"redis",m:"real",dots:[],acc:{},raf:0,last:0,cnt:{}};
@@ -668,7 +669,7 @@ document.addEventListener("DOMContentLoaded",()=>{});
 const PAGES=[{id:"overview",nav:"Overview",r:overview},{id:"cpu",nav:"CPU + BSMC",r:cpuPage},...T.map(t=>({id:t.id,nav:t.nav,r:()=>taskPage(t)})),{id:"method",nav:"Methodology",r:methodPage}];
 // headline result per page, shown in the menu and on the overview cards
 const HEAD={cpu:["2-6 cores","of work on one A72"],copy:["2.1x","vs A72"],strides:["2.9x","vs A72"],embedding:["3.5x","vs A72"],remap:["5.8x","vs A72"],search:["3.7x","vs A72"],bfs:["2.2x","vs A72"],redis:["2.5x","vs A72"],tf:["5.6x","vs RISC-V"]};
-const FAQ=`<h2>Frequently asked questions</h2><div class="faq"><details><summary>Why show the BSMC at 2 GHz when the board runs at 100 MHz?</summary><p>The product is a chiplet. On the test board the BSMC runs on an FPGA, so we scale its measured result linearly to 2 GHz, capped at the measured memory limit. The CPU numbers are not scaled: each stays at the value measured at its own clock.</p></details><details><summary>Where can I see the measured numbers?</summary><p>Under “BSMC 100 MHz FPGA”. There every number is measured on the machine, each platform at its own clock.</p></details><details><summary>What does “BSMC in HBM” mean?</summary><p>The BSMC as a 2 GHz chiplet integrated with HBM memory: the memory cap does not hold it back. The CPUs stay at the values measured at their own clocks.</p></details><details><summary>What is the Yonder SmartCache™, and what do 5 and 10 Yonders mean?</summary><p>The unit of the BSMC. The measurements used three 64 KB units; the 5 and 10 Yonder buttons show what more units would bring, scaled proportionally.</p></details></div>`;
+const FAQ=`<h2>Frequently asked questions</h2><div class="faq"><details><summary>Why show the BSMC at 2 GHz when the board runs at 100 MHz?</summary><p>The product is a chiplet. On the test board the BSMC runs on an FPGA, so we scale its measured result linearly to 2 GHz, capped at the measured memory limit. The CPU numbers are not scaled: each stays at the value measured at its own clock.</p></details><details><summary>Where can I see the measured numbers?</summary><p>Under “BSMC 100 MHz FPGA”. There every number is measured on the machine, each platform at its own clock.</p></details><details><summary>What does “BSMC in HBM” mean?</summary><p>The BSMC as a 2 GHz chiplet integrated with HBM memory: the memory cap does not hold it back. The CPUs stay at the values measured at their own clocks.</p></details><details><summary>What is the Yonder SmartCache™, and what do 5 and 10 Yonders mean?</summary><p>The unit of the BSMC. The measurements used three 64 KB units; the 5 and 10 Yonder buttons show what more units would bring, scaled proportionally.</p></details><details><summary>How current are the numbers?</summary><p>The page is regenerated automatically after each development test run on our machines. The date at the top is the date of the newest measurement shown.</p></details></div>`;
 const CARDS=()=>`<h2>Explore the details</h2><p class="muted">Measured results for each workload, against every CPU, from several views.</p><div class="navcards">${PAGES.filter(p=>HEAD[p.id]).map(p=>`<a class="navcard" href="#${p.id}"><span class="ncn">${p.nav}</span><span class="ncx">${HEAD[p.id][0]}</span><span class="ncs">${HEAD[p.id][1]}</span><span class="nco">Open →</span></a>`).join("")}</div>`;
 document.getElementById("nav").innerHTML=PAGES.map(p=>`<a href="#${p.id}" data-id="${p.id}">${p.nav}</a>`).join("");
 function show(keep){
@@ -676,7 +677,7 @@ function show(keep){
   const pg=PAGES.find(p=>p.id===id)||PAGES[0];
   const i=PAGES.indexOf(pg), prev=PAGES[i-1], next=PAGES[i+1];
   CUR=null;ML=0;
-  document.getElementById("main").innerHTML=pg.r()+FAQ+(pg.id==="overview"?CARDS():"")+`<footer>${pg.id==="method"?"All numbers measured on hardware (2026-11-19; ARM Neoverse: 2026-11-25), except [C] calculated and [E] estimated values.":""}<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:10px">${prev?`<a href="#${prev.id}">← ${prev.nav}</a>`:"<span></span>"}${next?`<a class="nextbtn" href="#${next.id}"><small>Next</small>${next.nav} →</a>`:""}</div><div style="margin-top:14px;text-align:center">© 2026 Blueshift Memory</div></footer>`;
+  document.getElementById("main").innerHTML=pg.r()+FAQ+(pg.id==="overview"?CARDS():"")+`<footer>${pg.id==="method"?"All numbers measured on hardware (2026-11-19; ARM Neoverse: 2026-11-25), except [C] calculated and [E] estimated values.":""}<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:10px">${prev?`<a href="#${prev.id}">← ${prev.nav}</a>`:"<span></span>"}${next?`<a class="nextbtn" href="#${next.id}"><small>Next</small>${next.nav} →</a>`:""}</div><div class="lang"><a href="index.html" title="English" aria-label="English" lang="en" aria-current="true">🇬🇧</a><a href="bsmc_results_neoverse_hu.html" title="Magyar" aria-label="Magyar" lang="hu" onclick="this.href=this.getAttribute('href').split('#')[0]+location.hash">🇭🇺</a></div><div style="margin-top:14px;text-align:center">© 2026 Blueshift Memory</div></footer>`;
   document.querySelectorAll("#nav a").forEach(a=>a.toggleAttribute("aria-current",a.dataset.id===pg.id)||a.removeAttribute("aria-current"));
   document.querySelectorAll("#nav a").forEach(a=>{if(a.dataset.id===pg.id)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
   document.querySelectorAll(".info .tip").forEach(t=>{if(t.dataset.split)return;t.dataset.split=1;t.innerHTML=t.innerHTML.split(/(?<=[.!?:])\s+(?=[A-Z“])/).map(x=>`<span class="ln">${x}</span>`).join("")});
