@@ -291,7 +291,7 @@ const T=[
   what:"Gathering random rows from a 10-million-row table (128-byte rows). This is the core of embedding lookups in recommender systems (DLRM) and language models.",
   std:'<a href="https://docs.pytorch.org/FBGEMM/" target="_blank" rel="noopener">FBGEMM</a> EmbeddingSpMDM_ref (<a href="https://pytorch.org/" target="_blank" rel="noopener">PyTorch</a> embedding_bag)',
   sets:[
-   {key:"GATHER, 128 B rows",cap:342,unit:"M rows/s",perClk:"rows/clock",rows:[["riscv",0.0787,"naive"],["bsmc",52.0,"",100],["a72",15.1,"NEON"],["nv2",62.2,"NEON, 1 core"],["nv3",67.4,"NEON, 1 core"],["ryzen",76.8,"FBGEMM"],["ryzen16",229.4,"AVX2"]]}
+   {key:"GATHER, 128 B rows",cap:342,unit:"M rows/s",perClk:"rows/clock",rows:[["riscv",0.0783,"naive"],["bsmc",53.1,"",100],["a72",14.7,"NEON"],["nv2",62.2,"NEON, 1 core"],["nv3",67.4,"NEON, 1 core"],["ryzen",67.3,"FBGEMM"],["ryzen16",156.7,"FBGEMM"]]}
   ],
   note:["<b>BSMC 100 MHz FPGA:</b> the ARM A72 with the BSMC <b>gathers 3.5x faster</b> than on its own with the best NEON code (52.9 vs 15.1 M rows/s), and <b>6.5x</b> faster than the standard FBGEMM code (8.2 M rows/s).","<b>BSMC 2 GHz chiplet, with the DDR5 cap:</b> the BSMC <b>gathers 5x more rows than an AMD Ryzen core</b> and <b>23x more than an A72 core</b>."],
   },

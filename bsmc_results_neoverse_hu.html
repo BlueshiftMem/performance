@@ -291,7 +291,7 @@ const T=[
   what:"Egy 10 millió soros táblából véletlen sorok gyűjtése (128 bájtos sorok). Ez az ajánlórendszerek (DLRM) és a nyelvi modellek beágyazás-keresésének magja.",
   std:'<a href="https://docs.pytorch.org/FBGEMM/" target="_blank" rel="noopener">FBGEMM</a> EmbeddingSpMDM_ref (<a href="https://pytorch.org/" target="_blank" rel="noopener">PyTorch</a> embedding_bag)',
   sets:[
-   {key:"GATHER, 128 B-os sor",cap:342,unit:"M sor/s",perClk:"sor/órajel",rows:[["riscv",0.0787,"naiv"],["bsmc",52.0,"",100],["a72",15.1,"NEON"],["nv2",62.2,"NEON, 1 mag"],["nv3",67.4,"NEON, 1 mag"],["ryzen",76.8,"FBGEMM"],["ryzen16",229.4,"AVX2"]]}
+   {key:"GATHER, 128 B-os sor",cap:342,unit:"M sor/s",perClk:"sor/órajel",rows:[["riscv",0.0783,"naiv"],["bsmc",53.1,"",100],["a72",14.7,"NEON"],["nv2",62.2,"NEON, 1 mag"],["nv3",67.4,"NEON, 1 mag"],["ryzen",67.3,"FBGEMM"],["ryzen16",156.7,"FBGEMM"]]}
   ],
   note:["<b>BSMC 100 MHz FPGA:</b> az ARM A72 a BSMC-vel <b>3,5x gyorsabban gyűjt</b>, mint egyedül, a legjobb NEON-kóddal (52,9 vs 15,1 M sor/s), a standard FBGEMM-kódhoz képest pedig <b>6,5x</b> (8,2 M sor/s).","<b>BSMC 2 GHz chiplet, DDR5-plafonnal:</b> a BSMC <b>5x több sort gyűjt egy AMD Ryzen-magnál</b> és <b>23x többet egy A72-magnál</b>."],
   },
