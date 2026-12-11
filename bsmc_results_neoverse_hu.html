@@ -214,7 +214,7 @@ dl.defs dt:last-of-type,dl.defs dd:last-of-type{border-bottom:0}
 <body>
 
 <header class="top"><div class="wrap">
-  <div class="brand">BSMC összevetés <small>BSMC · RISC-V · ARM A72 · AMD Ryzen · ARM Neoverse · 2026-12-08</small></div>
+  <div class="brand">BSMC összevetés <small>BSMC · RISC-V · ARM A72 · AMD Ryzen · ARM Neoverse · 2026-12-11</small></div>
   <nav id="nav" aria-label="Oldalak"></nav>
 </div></header>
 
@@ -259,7 +259,7 @@ const T=[
   sets:[
    {key:"STREAM COPY",ysc:1,cap:70,unit:"GB/s",perClk:"bájt/órajel",rows:[["riscv",0.022,"libc"],["bsmc",21.83,"",100],["a72",9.98,"libc"],["nv2",57.9,"libc, 1 mag"],["nv3",58.3,"libc, 1 mag"],["ryzen",50.6,"AVX2"],["ryzen16",53.7,"AVX2"]]},
    {key:"FILL",ysc:1,cap:56,unit:"GB/s",perClk:"bájt/órajel",rows:[["riscv",0.029,"profi"],["bsmc",18.84,"",100],["a72",8.96,"libc"],["nv2",68.8,"libc, 1 mag"],["nv3",70.4,"libc, 1 mag"],["ryzen",28.8,"libc"],["ryzen16",56.7,"libc"]]},
-   {key:"STREAM TRIAD",cap:70,unit:"GB/s",perClk:"bájt/órajel",rows:[["riscv",0.0181,"profi"],["bsmc",2.67,"csak mozgatás"],["a72",6.38,"NEON"],["nv2",49.8,"NEON, 1 mag"],["nv3",49.1,"NEON, 1 mag"],["ryzen",47.4,"AVX2"],["ryzen16",51.9,"AVX2"]]}
+   {key:"STREAM TRIAD",cap:70,unit:"GB/s",perClk:"bájt/órajel",rows:[["riscv",0.0182,"profi"],["bsmc",2.67,"csak mozgatás"],["a72",6.38,"NEON"],["nv2",49.8,"NEON, 1 mag"],["nv3",49.1,"NEON, 1 mag"],["ryzen",47.4,"AVX2"],["ryzen16",52.2,"AVX2"]]}
   ],
   note:"A CPU-k erre a mintára külön <b>előolvasó egységet</b> építenek be: a gyártók is látják, hogy <b>az adatelérés a szűk keresztmetszet</b>. Ez az egység azonban <b>egyszerű, előre kiszámítható olvasási mintákra készült</b>; komplex adatelérésnél nem tud segíteni. <b>A BSMC már a legegyszerűbb változatában is 4 dimenziós bejárást kezel</b>, és a komplex adatelérést is lefedi."},
  {id:"bejaras",use:'Csak a Python-csomagját <a href="https://pepy.tech/projects/opencv-python" target="_blank" rel="noopener">több mint 1,2 milliárdszor töltötték le</a> (PyPI).',nav:"Bejárás",title:"Lépésközös és blokkos olvasás",
@@ -267,8 +267,8 @@ const T=[
   std:'<a href="https://opencv.org/" target="_blank" rel="noopener">OpenCV</a> transpose / ROI copy, strided copy',
   sets:[
    {ysc:1,key:"Lépésköz 4 KB (4 B-os elem)",cap:684,unit:"M elem/s",perClk:"elem/órajel",rows:[["riscv",3.0,"std"],["bsmc",130,"",100],["a72",46,"std"],["nv2",161.5,"naiv, 1 mag"],["nv3",132.6,"naiv, 1 mag"],["ryzen",116.1,"naiv"],["ryzen16",354,"AVX2"]]},
-   {ysc:1,key:"Lépésköz 64 KB+4 (4 B-os elem)",cap:684,unit:"M elem/s",perClk:"elem/órajel",rows:[["riscv",2.8,"std"],["bsmc",25.6,"",100],["a72",11.6,"std"],["nv2",454.7,"NEON, 1 mag"],["nv3",389.5,"NEON, 1 mag"],["ryzen",164,"AVX2"],["ryzen16",528,"AVX2"]]},
-   {ysc:1,key:"Képblokk 64×64",cap:13500,unit:"M elem/s",perClk:"elem/órajel",rows:[["riscv",2.7,"naiv"],["bsmc",1018,"",100],["a72",328,"NEON"],["nv2",6019,"NEON, 1 mag"],["nv3",4607,"std, 1 mag"],["ryzen",2970,"AVX2"],["ryzen16",4614,"std"]]},
+   {ysc:1,key:"Lépésköz 64 KB+4 (4 B-os elem)",cap:684,unit:"M elem/s",perClk:"elem/órajel",rows:[["riscv",2.8,"std"],["bsmc",25.6,"",100],["a72",11.6,"std"],["nv2",454.7,"NEON, 1 mag"],["nv3",389.5,"NEON, 1 mag"],["ryzen",166,"AVX2"],["ryzen16",528,"AVX2"]]},
+   {ysc:1,key:"Képblokk 64×64",cap:13500,unit:"M elem/s",perClk:"elem/órajel",rows:[["riscv",2.7,"naiv"],["bsmc",1018,"",100],["a72",328,"NEON"],["nv2",6019,"NEON, 1 mag"],["nv3",4607,"std, 1 mag"],["ryzen",2970,"AVX2"],["ryzen16",4618,"std"]]},
    {ysc:1,key:"Sorban olvasás (viszonyítás)",cap:13500,unit:"M elem/s",perClk:"elem/órajel",rows:[["riscv",3.1,"std"],["bsmc",2572,"",100],["a72",1889,"NEON"],["nv2",8353,"NEON, 1 mag"],["nv3",6886,"NEON, 1 mag"],["ryzen",11316,"AVX2"],["ryzen16",11110,"AVX2"]]}
   ],
   note:"Lépésközös olvasásnál a CPU-k előolvasója nem követi a mintát, és a sebességük töredékére esik. A BSMC 100 MHz-es változata <b>minden esetben gyorsabb egy 1,4 GHz-es A72-magnál</b>: sorban olvasva <b>1,3x</b>, lépésközzel <b>1,5-2,8x</b>, képblokkoknál <b>2,9x</b>.",
@@ -291,7 +291,7 @@ const T=[
   what:"Egy 10 millió soros táblából véletlen sorok gyűjtése (128 bájtos sorok). Ez az ajánlórendszerek (DLRM) és a nyelvi modellek beágyazás-keresésének magja.",
   std:'<a href="https://docs.pytorch.org/FBGEMM/" target="_blank" rel="noopener">FBGEMM</a> EmbeddingSpMDM_ref (<a href="https://pytorch.org/" target="_blank" rel="noopener">PyTorch</a> embedding_bag)',
   sets:[
-   {key:"GATHER, 128 B-os sor",cap:342,unit:"M sor/s",perClk:"sor/órajel",rows:[["riscv",0.0783,"naiv"],["bsmc",53.1,"",100],["a72",14.7,"NEON"],["nv2",62.2,"NEON, 1 mag"],["nv3",67.4,"NEON, 1 mag"],["ryzen",67.3,"FBGEMM"],["ryzen16",156.7,"FBGEMM"]]}
+   {key:"GATHER, 128 B-os sor",cap:342,unit:"M sor/s",perClk:"sor/órajel",rows:[["riscv",0.0783,"naiv"],["bsmc",53.1,"",100],["a72",14.7,"NEON"],["nv2",62.2,"NEON, 1 mag"],["nv3",67.4,"NEON, 1 mag"],["ryzen",67.5,"AVX2"],["ryzen16",163.1,"FBGEMM"]]}
   ],
   note:["<b>BSMC 100 MHz FPGA:</b> az ARM A72 a BSMC-vel <b>3,5x gyorsabban gyűjt</b>, mint egyedül, a legjobb NEON-kóddal (52,9 vs 15,1 M sor/s), a standard FBGEMM-kódhoz képest pedig <b>6,5x</b> (8,2 M sor/s).","<b>BSMC 2 GHz chiplet, DDR5-plafonnal:</b> a BSMC <b>5x több sort gyűjt egy AMD Ryzen-magnál</b> és <b>23x többet egy A72-magnál</b>."],
   },
@@ -309,7 +309,7 @@ const T=[
   what:"Kulcs keresése egy 512 MB-os hash-táblában és egy B+-fában (2^24 kulcs). Minden keresés véletlen memóriaolvasás, a fa-keresés több egymásra épülő olvasás.",
   std:'<a href="https://redis.io/" target="_blank" rel="noopener">Redis 7.2.6</a> dictFind (SipHash), <a href="https://redis.io/docs/latest/develop/data-types/sorted-sets/" target="_blank" rel="noopener">Redis ZSET skip-lista</a>',
   sets:[
-   {key:"Hash-keresés",cap:684,unit:"M keresés/s",perClk:"keresés/órajel",rows:[["riscv",0.735,"naiv"],["bsmc",81.1,"gyűjtés"],["a72",21.6,"NEON"],["nv2",89.0,"naiv, 1 mag"],["nv3",85.9,"naiv, 1 mag"],["ryzen",113.7,"AVX2"],["ryzen16",653.2,"AVX2"]]},
+   {key:"Hash-keresés",cap:684,unit:"M keresés/s",perClk:"keresés/órajel",rows:[["riscv",0.735,"naiv"],["bsmc",81.1,"gyűjtés"],["a72",21.6,"NEON"],["nv2",89.0,"naiv, 1 mag"],["nv3",85.9,"naiv, 1 mag"],["ryzen",113.7,"AVX2"],["ryzen16",654.2,"AVX2"]]},
    {key:"Fa-keresés (B+-fa) [B]",cap:456,unit:"M keresés/s",perClk:"keresés/órajel",rows:[["riscv",0.0709,"naiv"],["bsmc",56.3,"gyűjtés, becslés [B]"],["a72",6.63,"NEON"],["nv2",32.8,"NEON, 1 mag"],["nv3",32.5,"NEON, 1 mag"],["ryzen",46.4,"AVX2"],["ryzen16",440.2,"AVX2"]]}
   ],
   note:["<b>Abszolútban is versenyben:</b> hash-keresésben a BSMC 50 MHz-es változata egy <b>5,5 GHz-es AMD Ryzen-mag 70%-át</b> hozza (80 vs 114 M keresés/s), <b>110x kisebb órajelen</b>.","Hash-keresésben a BSMC 50 MHz-es változata <b>3,7x gyorsabb egy 1,4 GHz-es ARM A72-magnál</b> (80 vs 21,5 M keresés/s)."],
@@ -327,7 +327,7 @@ const T=[
   std:'<a href="https://redis.io/" target="_blank" rel="noopener">Redis 7.2.6</a> lookupKeyRead → dictFind → addReplyBulk',
   sets:[
    {key:"Redis GET",cap:171,unit:"M GET/s",perClk:"GET/órajel",rows:[["riscv",0.020,"Redis"],["bsmc",3.1,"Redis",100],["a72",1.20,"Redis"],["nv2",3.1,"Redis, 1 mag"],["nv3",3.8,"Redis, 1 mag"],["ryzen",4.02,"Redis"],["ryzen16",51.5,"Redis"]]},
-   {key:"Optimalizált tár",cap:342,unit:"M GET/s",perClk:"GET/órajel",rows:[["riscv",0.027,"naiv"],["bsmc",8.8,"tömör tár"],["a72",3.96,"NEON"],["nv2",17.6,"NEON, 1 mag"],["nv3",20.4,"NEON, 1 mag"],["ryzen",19.8,"AVX2"],["ryzen16",213.8,"AVX2"]]}
+   {key:"Optimalizált tár",cap:342,unit:"M GET/s",perClk:"GET/órajel",rows:[["riscv",0.027,"naiv"],["bsmc",8.8,"tömör tár"],["a72",3.96,"NEON"],["nv2",17.6,"NEON, 1 mag"],["nv3",20.4,"NEON, 1 mag"],["ryzen",20.0,"AVX2"],["ryzen16",213.8,"AVX2"]]}
   ],
   note:["<b>Egy AMD Ryzen-mag nyomában:</b> 3,0 vs 3,95 M GET/s. A BSMC 100 MHz-es változata LPDDR4 memóriával, az AMD Ryzen-mag 5,5 GHz-en, DDR5-tel.","GET-enként négy egymásra épülő olvasás: a <b>BSMC legerősebb terepe</b>."],
   },
@@ -613,7 +613,7 @@ function methodPage(){
 /* ---------- race (hero) ---------- */
 const RACE={
  redis:{n:"Redis GET",u:"GET",cap:171,rows:[["bsmc",3.1,100],["ryzen",4.02],["ryzen16",51.5],["a72",1.20],["nv2",3.1],["nv3",3.8],["riscv",0.020]]},
- hash:{n:"Hash-keresés",u:"keresés",cap:684,rows:[["bsmc",81.1],["ryzen",113.7],["ryzen16",653.2],["a72",21.6],["nv2",89.0],["nv3",85.9],["riscv",0.735]]},
+ hash:{n:"Hash-keresés",u:"keresés",cap:684,rows:[["bsmc",81.1],["ryzen",113.7],["ryzen16",654.2],["a72",21.6],["nv2",89.0],["nv3",85.9],["riscv",0.735]]},
  bfs:{n:"Gráfbejárás",u:"él",cap:684,rows:[["bsmc",67.4],["ryzen",394.4],["a72",29.6],["nv2",295.8],["nv3",353.0],["riscv",1.19]]},
  remap:{n:"Remap, véletlen",u:"képpont",cap:342,rows:[["bsmc",101,100],["a72",17.4],["riscv",0.45]]}
 };
