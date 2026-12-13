@@ -214,7 +214,7 @@ dl.defs dt:last-of-type,dl.defs dd:last-of-type{border-bottom:0}
 <body>
 
 <header class="top"><div class="wrap">
-  <div class="brand">BSMC benchmark results <small>BSMC · RISC-V · ARM A72 · AMD Ryzen · ARM Neoverse · 2026-12-11</small></div>
+  <div class="brand">BSMC benchmark results <small>BSMC · RISC-V · ARM A72 · AMD Ryzen · ARM Neoverse · 2026-12-13</small></div>
   <nav id="nav" aria-label="Pages"></nav>
 </div></header>
 
@@ -268,8 +268,8 @@ const T=[
   sets:[
    {ysc:1,key:"4 KB stride (4 B elements)",cap:684,unit:"M elements/s",perClk:"elements/clock",rows:[["riscv",3.0,"std"],["bsmc",130,"",100],["a72",46,"std"],["nv2",161.5,"naive, 1 core"],["nv3",132.6,"naive, 1 core"],["ryzen",116.1,"naive"],["ryzen16",354,"AVX2"]]},
    {ysc:1,key:"64 KB+4 stride (4 B elements)",cap:684,unit:"M elements/s",perClk:"elements/clock",rows:[["riscv",2.8,"std"],["bsmc",25.6,"",100],["a72",11.6,"std"],["nv2",454.7,"NEON, 1 core"],["nv3",389.5,"NEON, 1 core"],["ryzen",166,"AVX2"],["ryzen16",528,"AVX2"]]},
-   {ysc:1,key:"64×64 tile",cap:13500,unit:"M elements/s",perClk:"elements/clock",rows:[["riscv",2.7,"naive"],["bsmc",1018,"",100],["a72",328,"NEON"],["nv2",6019,"NEON, 1 core"],["nv3",4607,"std, 1 core"],["ryzen",2970,"AVX2"],["ryzen16",4618,"std"]]},
-   {ysc:1,key:"Sequential read (baseline)",cap:13500,unit:"M elements/s",perClk:"elements/clock",rows:[["riscv",3.1,"std"],["bsmc",2572,"",100],["a72",1889,"NEON"],["nv2",8353,"NEON, 1 core"],["nv3",6886,"NEON, 1 core"],["ryzen",11316,"AVX2"],["ryzen16",11110,"AVX2"]]}
+   {ysc:1,key:"64×64 tile",cap:13500,unit:"M elements/s",perClk:"elements/clock",rows:[["riscv",2.7,"naive"],["bsmc",1018,"",100],["a72",328,"NEON"],["nv2",6019,"NEON, 1 core"],["nv3",4607,"std, 1 core"],["ryzen",2976,"AVX2"],["ryzen16",4618,"std"]]},
+   {ysc:1,key:"Sequential read (baseline)",cap:13500,unit:"M elements/s",perClk:"elements/clock",rows:[["riscv",3.1,"std"],["bsmc",2572,"",100],["a72",1889,"NEON"],["nv2",8353,"NEON, 1 core"],["nv3",6886,"NEON, 1 core"],["ryzen",11316,"AVX2"],["ryzen16",11380,"AVX2"]]}
   ],
   note:"With strided reads the CPU prefetcher cannot follow the pattern, and throughput drops to a fraction. The 100 MHz version of the BSMC is <b>faster than a 1.4 GHz A72 core in every case</b>: <b>1.3x</b> for sequential reads, <b>1.5-2.8x</b> with strides and <b>2.9x</b> on tiles.",
   custom:()=>{
@@ -291,7 +291,7 @@ const T=[
   what:"Gathering random rows from a 10-million-row table (128-byte rows). This is the core of embedding lookups in recommender systems (DLRM) and language models.",
   std:'<a href="https://docs.pytorch.org/FBGEMM/" target="_blank" rel="noopener">FBGEMM</a> EmbeddingSpMDM_ref (<a href="https://pytorch.org/" target="_blank" rel="noopener">PyTorch</a> embedding_bag)',
   sets:[
-   {key:"GATHER, 128 B rows",cap:342,unit:"M rows/s",perClk:"rows/clock",rows:[["riscv",0.0783,"naive"],["bsmc",53.1,"",100],["a72",14.7,"NEON"],["nv2",62.2,"NEON, 1 core"],["nv3",67.4,"NEON, 1 core"],["ryzen",67.5,"AVX2"],["ryzen16",163.1,"FBGEMM"]]}
+   {key:"GATHER, 128 B rows",cap:342,unit:"M rows/s",perClk:"rows/clock",rows:[["riscv",0.0783,"naive"],["bsmc",53.1,"",100],["a72",14.7,"NEON"],["nv2",62.2,"NEON, 1 core"],["nv3",67.4,"NEON, 1 core"],["ryzen",67.5,"AVX2"],["ryzen16",164.0,"FBGEMM"]]}
   ],
   note:["<b>BSMC 100 MHz FPGA:</b> the ARM A72 with the BSMC <b>gathers 3.5x faster</b> than on its own with the best NEON code (52.9 vs 15.1 M rows/s), and <b>6.5x</b> faster than the standard FBGEMM code (8.2 M rows/s).","<b>BSMC 2 GHz chiplet, with the DDR5 cap:</b> the BSMC <b>gathers 5x more rows than an AMD Ryzen core</b> and <b>23x more than an A72 core</b>."],
   },
@@ -310,7 +310,7 @@ const T=[
   std:'<a href="https://redis.io/" target="_blank" rel="noopener">Redis 7.2.6</a> dictFind (SipHash), <a href="https://redis.io/docs/latest/develop/data-types/sorted-sets/" target="_blank" rel="noopener">Redis ZSET skip list</a>',
   sets:[
    {key:"Hash lookup",cap:684,unit:"M lookups/s",perClk:"lookups/clock",rows:[["riscv",0.735,"naive"],["bsmc",81.1,"gather"],["a72",21.6,"NEON"],["nv2",89.0,"naive, 1 core"],["nv3",85.9,"naive, 1 core"],["ryzen",113.7,"AVX2"],["ryzen16",654.2,"AVX2"]]},
-   {key:"Tree search (B+ tree) [E]",cap:456,unit:"M lookups/s",perClk:"lookups/clock",rows:[["riscv",0.0709,"naive"],["bsmc",56.3,"gather, estimate [E]"],["a72",6.63,"NEON"],["nv2",32.8,"NEON, 1 core"],["nv3",32.5,"NEON, 1 core"],["ryzen",46.4,"AVX2"],["ryzen16",440.2,"AVX2"]]}
+   {key:"Tree search (B+ tree) [E]",cap:456,unit:"M lookups/s",perClk:"lookups/clock",rows:[["riscv",0.0708,"naive"],["bsmc",56.3,"gather, estimate [E]"],["a72",6.63,"NEON"],["nv2",32.8,"NEON, 1 core"],["nv3",32.5,"NEON, 1 core"],["ryzen",46.4,"AVX2"],["ryzen16",440.2,"AVX2"]]}
   ],
   note:["<b>Competitive in absolute terms:</b> in hash lookup, the 50 MHz version of the BSMC reaches <b>70% of a 5.5 GHz AMD Ryzen core</b> (80 vs 114 M lookups/s) at a <b>110x lower clock</b>.","In hash lookup, the 50 MHz version of the BSMC is <b>3.7x faster than a 1.4 GHz ARM A72 core</b> (80 vs 21.5 M lookups/s)."],
   
